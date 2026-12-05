@@ -1979,7 +1979,7 @@ label.chk.bad input { accent-color: var(--danger); }
       <div class="job-actions" style="margin-top:14px">
         <button class="btn primary" type="button" id="st-print">Print / Preview statement <span class="glass-arrow" aria-hidden="true">&#8599;</span></button>
         <button class="btn" type="button" id="st-pdf">Download PDF <span class="glass-arrow" aria-hidden="true">&#8594;</span></button>
-        <button class="btn" type="button" id="st-wa">WhatsApp JPG <span class="glass-arrow" aria-hidden="true">&#8599;</span></button>
+        <button class="btn" type="button" id="st-share">Share <span class="glass-arrow" aria-hidden="true">&#8599;</span></button>
         <button class="btn" type="button" id="st-download">Download HTML <span class="glass-arrow" aria-hidden="true">&#8594;</span></button>
         <button class="btn" type="button" id="st-csv">Export CSV <span class="glass-arrow" aria-hidden="true">&#8594;</span></button>
       </div>
@@ -2012,7 +2012,7 @@ label.chk.bad input { accent-color: var(--danger); }
       <div class="job-actions" style="margin-top:14px">
         <button class="btn primary" type="button" id="dst-print">Print / Preview dealer statement <span class="glass-arrow" aria-hidden="true">&#8599;</span></button>
         <button class="btn" type="button" id="dst-pdf">Download PDF <span class="glass-arrow" aria-hidden="true">&#8594;</span></button>
-        <button class="btn" type="button" id="dst-wa">WhatsApp JPG <span class="glass-arrow" aria-hidden="true">&#8599;</span></button>
+        <button class="btn" type="button" id="dst-share">Share <span class="glass-arrow" aria-hidden="true">&#8599;</span></button>
         <button class="btn" type="button" id="dst-download">Download HTML <span class="glass-arrow" aria-hidden="true">&#8594;</span></button>
         <button class="btn" type="button" id="dst-csv">Export CSV <span class="glass-arrow" aria-hidden="true">&#8594;</span></button>
       </div>
@@ -2085,7 +2085,7 @@ label.chk.bad input { accent-color: var(--danger); }
     <span id="modal-title" style="font-weight:600;font-size:0.92rem">A4 Print Preview</span>
     <div style="display:flex;flex-wrap:wrap;gap:8px">
       <button class="btn small primary" type="button" id="modal-print-btn">Print now</button>
-      <button class="btn small" type="button" id="modal-wa-btn">WhatsApp JPG</button>
+      <button class="btn small" type="button" id="modal-share-btn">Share</button>
       <button class="btn small" type="button" id="modal-pdf-btn">Save PDF</button>
       <button class="btn small" type="button" id="modal-jpg-btn">Save JPG</button>
       <button class="btn small" type="button" id="modal-dl-btn">Download HTML</button>
@@ -3126,16 +3126,17 @@ label.chk.bad input { accent-color: var(--danger); }
     ];
 
     var sections = [];
-    function pushChecks(ticked, heading, list) {
+    function pushChecks(ticked, heading, list, tone) {
       var items = (list || checkList(j.type)).filter(function(p) { return ticked && ticked[p[0]]; }).map(function(p) { return p[1]; });
-      if (items.length) sections.push({ heading: heading, items: items });
+      if (items.length) sections.push({ heading: heading, items: items, tone: tone });
     }
-    pushChecks(rc ? j.checkIn : j.checkOut, rc ? "Working at receiving" : "Working at delivery");
-    pushChecks(rc ? j.checkInBad : j.checkOutBad, rc ? "Not working at receiving" : "Not working at delivery");
-    pushChecks(j.damage, "Damaged parts noted at receiving", damageList());
+    pushChecks(rc ? j.checkIn : j.checkOut, rc ? "Working at receiving" : "Working at delivery", null, "ok");
+    pushChecks(rc ? j.checkInBad : j.checkOutBad, rc ? "Not working at receiving" : "Not working at delivery", null, "bad");
+    pushChecks(j.damage, "Damaged parts noted at receiving", damageList(), "bad");
 
     return {
       mode: "slip",
+      theme: rc ? "receive" : "delivery",
       shopName: name,
       shopSub: sub,
       badgeTitle: rc ? "JOB CARD - DEVICE RECEIVED" : "DELIVERY RECEIPT",
@@ -3233,10 +3234,38 @@ label.chk.bad input { accent-color: var(--danger); }
     return lines.length ? lines : [""];
   }
 
+  var CANVAS_PALETTES = {
+    receive: { c1: "#0284C7", c2: "#0D9488", soft: "#E0F2FE" },
+    delivery: { c1: "#059669", c2: "#0D9488", soft: "#D1FAE5" },
+    invoice: { c1: "#4F46E5", c2: "#9333EA", soft: "#E0E7FF" }
+  };
+
+  function cvRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function cvGradient(ctx, x0, x1, pal) {
+    var g = ctx.createLinearGradient(x0, 0, x1, 0);
+    g.addColorStop(0, pal.c1);
+    g.addColorStop(1, pal.c2);
+    return g;
+  }
+
   function renderSpecToJpgDataUrl(spec) {
     var W = 900;
     var pad = 42;
     var innerW = W - pad * 2;
+    var pal = spec.theme ? CANVAS_PALETTES[spec.theme] : null;
     var probe = document.createElement("canvas").getContext("2d");
     probe.font = "15px Arial, Helvetica, sans-serif";
 
@@ -3264,54 +3293,156 @@ label.chk.bad input { accent-color: var(--danger); }
 
     ctx.fillStyle = "#FFFFFF";
     ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = "#1E293B";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(24, 24, W - 48, H - 48);
 
     var y = 62;
-    ctx.fillStyle = "#0F172A";
-    ctx.font = "bold 24px Arial, Helvetica, sans-serif";
-    ctx.fillText(spec.shopName, pad, y);
+    var bandBottom = spec.shopSub ? 110 : 96;
 
-    if (spec.mode === "slip") {
-      ctx.textAlign = "right";
-      ctx.font = "bold 14px Arial, Helvetica, sans-serif";
-      ctx.fillStyle = "#0B6E8A";
-      ctx.fillText(spec.badgeTitle, W - pad, y - 4);
-      ctx.font = "13px Arial, Helvetica, sans-serif";
-      ctx.fillStyle = "#475569";
-      ctx.fillText(spec.badgeSub, W - pad, y + 16);
-      ctx.textAlign = "left";
+    if (pal) {
+      /* soft corner tint + coloured frame */
+      ctx.fillStyle = pal.soft;
+      ctx.beginPath();
+      ctx.arc(W - 24, H - 24, 150, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, W, 24);
+      ctx.fillRect(0, 0, 24, H);
+      ctx.fillRect(W - 24, 0, 24, H);
+      ctx.fillRect(0, H - 24, W, 24);
+      ctx.strokeStyle = pal.c1;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+
+      /* header band with graphics */
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(25, 25, W - 50, bandBottom - 25);
+      ctx.clip();
+      ctx.fillStyle = cvGradient(ctx, 24, W - 24, pal);
+      ctx.fillRect(24, 24, W - 48, bandBottom - 24);
+      ctx.fillStyle = "rgba(255,255,255,0.18)";
+      [[W - 70, 36, 62], [W - 230, bandBottom + 14, 58], [90, bandBottom + 30, 52]].forEach(function(c) {
+        ctx.beginPath(); ctx.arc(c[0], c[1], c[2], 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.strokeStyle = "rgba(255,255,255,0.4)";
+      ctx.lineWidth = 3;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      var gx = spec.theme === "invoice" ? W - 330 : W - 450, gy = 40;
+      if (spec.theme === "invoice") {
+        ctx.beginPath();
+        ctx.moveTo(gx, gy); ctx.lineTo(gx + 54, gy); ctx.lineTo(gx + 54, gy + 52);
+        ctx.lineTo(gx + 45, gy + 46); ctx.lineTo(gx + 36, gy + 52); ctx.lineTo(gx + 27, gy + 46);
+        ctx.lineTo(gx + 18, gy + 52); ctx.lineTo(gx + 9, gy + 46); ctx.lineTo(gx, gy + 52); ctx.closePath();
+        ctx.moveTo(gx + 12, gy + 14); ctx.lineTo(gx + 42, gy + 14);
+        ctx.moveTo(gx + 12, gy + 26); ctx.lineTo(gx + 42, gy + 26);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,0.4)";
+        ctx.font = "bold 40px Arial, Helvetica, sans-serif";
+        ctx.fillText("₹", gx + 70, gy + 40);
+      } else {
+        ctx.strokeRect(gx, gy, 70, 42);
+        ctx.beginPath();
+        ctx.moveTo(gx - 10, gy + 52); ctx.lineTo(gx + 80, gy + 52);
+        ctx.moveTo(gx + 22, gy + 14); ctx.lineTo(gx + 14, gy + 21); ctx.lineTo(gx + 22, gy + 28);
+        ctx.moveTo(gx + 48, gy + 14); ctx.lineTo(gx + 56, gy + 21); ctx.lineTo(gx + 48, gy + 28);
+        ctx.stroke();
+        if (spec.theme === "delivery") {
+          ctx.beginPath(); ctx.arc(gx + 88, gy + 40, 18, 0, Math.PI * 2);
+          ctx.moveTo(gx + 79, gy + 40); ctx.lineTo(gx + 86, gy + 47); ctx.lineTo(gx + 98, gy + 33);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 25px Arial, Helvetica, sans-serif";
+      ctx.fillText(spec.shopName, pad, y);
+      y += 22;
+      if (spec.shopSub) {
+        ctx.font = "14px Arial, Helvetica, sans-serif";
+        ctx.fillStyle = "rgba(255,255,255,0.93)";
+        ctx.fillText(spec.shopSub, pad, y);
+        y += 14;
+      }
+
+      if (spec.badgeTitle) {
+        ctx.font = "bold 14px Arial, Helvetica, sans-serif";
+        var tw = ctx.measureText(spec.badgeTitle).width;
+        ctx.fillStyle = "#FFFFFF";
+        cvRoundRect(ctx, W - pad - tw - 28, 40, tw + 28, 28, 14);
+        ctx.fill();
+        ctx.fillStyle = pal.c1;
+        ctx.textAlign = "right";
+        ctx.fillText(spec.badgeTitle, W - pad - 14, 59);
+        ctx.font = "13px Arial, Helvetica, sans-serif";
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillText(spec.badgeSub || "", W - pad, 88);
+        ctx.textAlign = "left";
+      }
+
+      y = bandBottom + 28;
+
+      /* bottom colour strip */
+      ctx.fillStyle = cvGradient(ctx, 24, W - 24, pal);
+      ctx.fillRect(25, H - 40, W - 50, 15);
+    } else {
+      ctx.strokeStyle = "#1E293B";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+
+      ctx.fillStyle = "#0F172A";
+      ctx.font = "bold 24px Arial, Helvetica, sans-serif";
+      ctx.fillText(spec.shopName, pad, y);
+
+      if (spec.mode === "slip") {
+        ctx.textAlign = "right";
+        ctx.font = "bold 14px Arial, Helvetica, sans-serif";
+        ctx.fillStyle = "#0B6E8A";
+        ctx.fillText(spec.badgeTitle, W - pad, y - 4);
+        ctx.font = "13px Arial, Helvetica, sans-serif";
+        ctx.fillStyle = "#475569";
+        ctx.fillText(spec.badgeSub, W - pad, y + 16);
+        ctx.textAlign = "left";
+      }
+
+      y += 22;
+      if (spec.shopSub) {
+        ctx.font = "14px Arial, Helvetica, sans-serif";
+        ctx.fillStyle = "#475569";
+        ctx.fillText(spec.shopSub, pad, y);
+        y += 14;
+      }
+
+      ctx.strokeStyle = "#0F172A";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pad, y + 6);
+      ctx.lineTo(W - pad, y + 6);
+      ctx.stroke();
+      y += 28;
     }
 
-    y += 22;
-    if (spec.shopSub) {
-      ctx.font = "14px Arial, Helvetica, sans-serif";
-      ctx.fillStyle = "#475569";
-      ctx.fillText(spec.shopSub, pad, y);
-      y += 14;
-    }
-
-    ctx.strokeStyle = "#0F172A";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(pad, y + 6);
-    ctx.lineTo(W - pad, y + 6);
-    ctx.stroke();
-    y += 28;
+    var accent = pal ? pal.c1 : "#0B6E8A";
 
     if (spec.mode === "slip") {
       spec.rows.forEach(function(r, idx) {
         ctx.font = "15px Arial, Helvetica, sans-serif";
         var lines = wrapCanvasLines(ctx, r[1], innerW - 220);
         var rowH = Math.max(28, lines.length * 20 + 8);
-        if (idx % 2 === 0) {
+        if (pal) {
+          ctx.fillStyle = pal.soft;
+          cvRoundRect(ctx, pad, y - 16, 200, rowH - 3, 6);
+          ctx.fill();
+          ctx.fillStyle = "#F8FAFC";
+          cvRoundRect(ctx, pad + 204, y - 16, innerW - 204, rowH - 3, 6);
+          ctx.fill();
+        } else if (idx % 2 === 0) {
           ctx.fillStyle = "#F8FAFC";
           ctx.fillRect(pad, y - 16, innerW, rowH);
         }
-        ctx.fillStyle = "#475569";
+        ctx.fillStyle = pal ? pal.c1 : "#475569";
         ctx.font = "bold 14px Arial, Helvetica, sans-serif";
-        ctx.fillText(r[0], pad + 8, y + 2);
+        ctx.fillText(r[0], pad + 10, y + 2);
 
         ctx.fillStyle = "#0F172A";
         ctx.font = (r[0] === "Job no." || r[0] === "Final amount" || r[0] === "Estimate")
@@ -3322,37 +3453,64 @@ label.chk.bad input { accent-color: var(--danger); }
         });
 
         y += rowH;
-        ctx.strokeStyle = "#E2E8F0";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(pad, y - 16);
-        ctx.lineTo(W - pad, y - 16);
-        ctx.stroke();
+        if (!pal) {
+          ctx.strokeStyle = "#E2E8F0";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pad, y - 16);
+          ctx.lineTo(W - pad, y - 16);
+          ctx.stroke();
+        }
       });
 
       spec.sections.forEach(function(sec) {
         y += 12;
-        ctx.fillStyle = "#0B6E8A";
+        if (pal) {
+          ctx.fillStyle = pal.c2;
+          ctx.fillRect(pad, y - 13, 5, 18);
+        }
+        ctx.fillStyle = accent;
         ctx.font = "bold 13px Arial, Helvetica, sans-serif";
-        ctx.fillText(sec.heading.toUpperCase(), pad, y);
+        ctx.fillText(sec.heading.toUpperCase(), pad + (pal ? 12 : 0), y);
         y += 20;
-        ctx.fillStyle = "#1E293B";
         ctx.font = "14px Arial, Helvetica, sans-serif";
         for (var i = 0; i < sec.items.length; i += 2) {
-          ctx.fillText("• " + sec.items[i], pad + 8, y);
-          if (sec.items[i + 1]) ctx.fillText("• " + sec.items[i + 1], pad + innerW / 2, y);
+          [i, i + 1].forEach(function(k, col) {
+            if (!sec.items[k]) return;
+            var x0 = pad + 8 + col * (innerW / 2 - 8);
+            if (pal) {
+              ctx.fillStyle = sec.tone === "bad" ? "#DC2626" : "#16A34A";
+              ctx.beginPath(); ctx.arc(x0 + 5, y - 4, 5, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = "#1E293B";
+              ctx.fillText(sec.items[k], x0 + 16, y);
+            } else {
+              ctx.fillStyle = "#1E293B";
+              ctx.fillText("• " + sec.items[k], x0, y);
+            }
+          });
           y += 22;
         }
       });
 
       y += 16;
-      ctx.fillStyle = "#334155";
+      if (pal) {
+        ctx.fillStyle = pal.soft;
+        cvRoundRect(ctx, pad, y - 18, innerW, 30, 8);
+        ctx.fill();
+        ctx.fillStyle = pal.c2;
+        ctx.fillRect(pad, y - 18, 5, 30);
+        ctx.fillStyle = "#1E293B";
+        ctx.fillText(spec.terms, pad + 14, y + 1);
+      } else {
+        ctx.fillStyle = "#334155";
+        ctx.font = "13px Arial, Helvetica, sans-serif";
+        ctx.fillText(spec.terms, pad, y);
+      }
       ctx.font = "13px Arial, Helvetica, sans-serif";
-      ctx.fillText(spec.terms, pad, y);
 
-      var sigY = Math.max(y + 68, H - 56);
-      ctx.strokeStyle = "#334155";
-      ctx.lineWidth = 1;
+      var sigY = Math.max(y + 68, H - 66);
+      ctx.strokeStyle = pal ? pal.c1 : "#334155";
+      ctx.lineWidth = pal ? 2 : 1;
       ctx.beginPath();
       ctx.moveTo(pad, sigY - 18);
       ctx.lineTo(pad + 240, sigY - 18);
@@ -3360,12 +3518,14 @@ label.chk.bad input { accent-color: var(--danger); }
       ctx.lineTo(W - pad, sigY - 18);
       ctx.stroke();
 
-      ctx.fillStyle = "#0F172A";
-      ctx.font = "13px Arial, Helvetica, sans-serif";
-      ctx.fillText(spec.sigLeft, pad + 55, sigY);
-      ctx.fillText(spec.sigRight, W - pad - 200, sigY);
+      ctx.fillStyle = pal ? pal.c1 : "#0F172A";
+      ctx.font = (pal ? "bold " : "") + "13px Arial, Helvetica, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(spec.sigLeft, pad + 120, sigY);
+      ctx.fillText(spec.sigRight, W - pad - 120, sigY);
+      ctx.textAlign = "left";
     } else {
-      ctx.fillStyle = "#0F172A";
+      ctx.fillStyle = accent === "#0B6E8A" ? "#0F172A" : accent;
       ctx.font = "bold 18px Arial, Helvetica, sans-serif";
       ctx.fillText(spec.title, pad, y);
       y += 22;
@@ -3374,22 +3534,33 @@ label.chk.bad input { accent-color: var(--danger); }
       ctx.fillText(spec.period, pad, y);
       y += 24;
 
-      spec.summary.forEach(function(s, i) {
+      spec.summary.forEach(function(sm, i) {
         var isTot = i === spec.summary.length - 1;
-        ctx.fillStyle = isTot ? "#E0F2FE" : "#F8FAFC";
-        ctx.fillRect(pad, y - 16, 440, 28);
-        ctx.fillStyle = "#0F172A";
+        if (pal && isTot) ctx.fillStyle = cvGradient(ctx, pad, pad + 440, pal);
+        else ctx.fillStyle = pal ? pal.soft : (isTot ? "#E0F2FE" : "#F8FAFC");
+        if (pal) { cvRoundRect(ctx, pad, y - 16, 440, 28, 7); ctx.fill(); }
+        else ctx.fillRect(pad, y - 16, 440, 28);
+        ctx.fillStyle = pal && isTot ? "#FFFFFF" : "#0F172A";
         ctx.font = isTot ? "bold 15px Arial, Helvetica, sans-serif" : "14px Arial, Helvetica, sans-serif";
-        ctx.fillText(s[0], pad + 10, y + 2);
+        ctx.fillText(sm[0], pad + 10, y + 2);
         ctx.textAlign = "right";
-        ctx.fillText(s[1], pad + 430, y + 2);
+        ctx.fillText(sm[1], pad + 430, y + 2);
         ctx.textAlign = "left";
         y += 30;
       });
 
       y += 14;
-      var colX = [pad + 6, pad + 122, pad + 218, pad + 440, W - pad - 8];
-      ctx.fillStyle = "#0F172A";
+      var colX = pal && spec.theme === "invoice"
+        ? [pad + 8, pad + 62, pad + 150, pad + 520, W - pad - 8]
+        : [pad + 6, pad + 122, pad + 218, pad + 440, W - pad - 8];
+      var colMax = pal && spec.theme === "invoice" ? [48, 80, 355, 150] : null;
+      function cell(v, i, maxChars) {
+        v = String(v || "");
+        if (!colMax) return v.slice(0, maxChars);
+        while (v.length > 1 && ctx.measureText(v).width > colMax[i]) v = v.slice(0, -1);
+        return v;
+      }
+      ctx.fillStyle = pal ? cvGradient(ctx, pad, W - pad, pal) : "#0F172A";
       ctx.fillRect(pad, y - 16, innerW, 28);
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "bold 13px Arial, Helvetica, sans-serif";
@@ -3410,17 +3581,17 @@ label.chk.bad input { accent-color: var(--danger); }
       } else {
         spec.items.forEach(function(row, idx) {
           if (idx % 2 === 0) {
-            ctx.fillStyle = "#F8FAFC";
+            ctx.fillStyle = pal ? pal.soft : "#F8FAFC";
             ctx.fillRect(pad, y - 16, innerW, 28);
           }
           ctx.fillStyle = "#0F172A";
           ctx.font = "13px Arial, Helvetica, sans-serif";
-          ctx.fillText(String(row[0] || "").slice(0, 14), colX[0], y + 2);
+          ctx.fillText(cell(row[0], 0, 14), colX[0], y + 2);
           ctx.font = "bold 13px Arial, Helvetica, sans-serif";
-          ctx.fillText(String(row[1] || "").slice(0, 12), colX[1], y + 2);
+          ctx.fillText(cell(row[1], 1, 12), colX[1], y + 2);
           ctx.font = "13px Arial, Helvetica, sans-serif";
-          ctx.fillText(String(row[2] || "").slice(0, 26), colX[2], y + 2);
-          ctx.fillText(String(row[3] || "").slice(0, 30), colX[3], y + 2);
+          ctx.fillText(cell(row[2], 2, 26), colX[2], y + 2);
+          ctx.fillText(cell(row[3], 3, 30), colX[3], y + 2);
           ctx.textAlign = "right";
           ctx.font = "bold 13px Arial, Helvetica, sans-serif";
           ctx.fillText(String(row[4] || ""), colX[4], y + 2);
@@ -3430,8 +3601,8 @@ label.chk.bad input { accent-color: var(--danger); }
       }
 
       y += 14;
-      ctx.fillStyle = "#475569";
-      ctx.font = "12px Arial, Helvetica, sans-serif";
+      ctx.fillStyle = pal ? pal.c1 : "#475569";
+      ctx.font = (pal ? "bold " : "") + "12px Arial, Helvetica, sans-serif";
       ctx.fillText(spec.footer, pad, y);
     }
 
@@ -3542,52 +3713,50 @@ label.chk.bad input { accent-color: var(--danger); }
     }
   }
 
-  function sendSpecJpgToWhatsApp(phone, filename, spec) {
-    var digits = normMobile(phone);
+  function dataUrlToBlob(dataUrl) {
+    var parts = dataUrl.split(",");
+    var mime = (/data:([^;]+)/.exec(parts[0]) || [])[1] || "image/jpeg";
+    var bin = atob(parts[1]);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  }
+
+  function shareSpec(filename, spec, title, text) {
     var jpgName = String(filename || "document").replace(/\.(html|pdf|jpg)$/i, "") + ".jpg";
-    var dataUrl = renderSpecToJpgDataUrl(spec);
-    var copied = false;
-    function openWa() {
-      var webUrl = digits ? ("https://wa.me/91" + digits) : "https://web.whatsapp.com/";
-      window.open(webUrl, "_blank");
-    }
-    function fallback() {
+    var dataUrl;
+    try { dataUrl = renderSpecToJpgDataUrl(spec); }
+    catch (e) { toast("Could not prepare the image to share."); return; }
+
+    function saveInstead() {
       downloadDataUrl(jpgName, dataUrl);
-      openWa();
-      toast("Saved " + jpgName + " to Downloads. Attach it in WhatsApp and send.");
+      toast("Sharing isn't available in this browser. Saved " + jpgName + " — attach it where you want to send it.");
     }
     try {
-      if (navigator.clipboard && window.ClipboardItem && window.isSecureContext !== false) {
-        fetch(dataUrl).then(function(r) { return r.blob(); }).then(function(blob) {
-          // Clipboard images must be PNG in most browsers
-          var img = new Image();
-          img.onload = function() {
-            var c = document.createElement("canvas");
-            c.width = img.width; c.height = img.height;
-            c.getContext("2d").drawImage(img, 0, 0);
-            c.toBlob(function(png) {
-              navigator.clipboard.write([new ClipboardItem({ "image/png": png })]).then(function() {
-                downloadDataUrl(jpgName, dataUrl);
-                openWa();
-                toast("Image copied. Press Ctrl+V in the WhatsApp chat, then Send. (A JPG copy was also downloaded.)");
-              }, fallback);
-            }, "image/png");
-          };
-          img.onerror = fallback;
-          img.src = dataUrl;
-        }).catch(fallback);
+      var file = new File([dataUrlToBlob(dataUrl)], jpgName, { type: "image/jpeg" });
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: title || jpgName, text: text || "" }).catch(function(err) {
+          if (err && err.name === "AbortError") return;
+          saveInstead();
+        });
         return;
       }
     } catch (e) {}
-    fallback();
+    saveInstead();
   }
 
-  function sendJobSlipJpgToWhatsApp(j) {
+  function shareJobSlip(j) {
     var kind = slipKind(j);
     var label = kind === "receive" ? "Customer copy" : "Delivery receipt";
     var spec = buildSlipCanvasSpec(kind, j, label);
     var fname = j.jobNo + (kind === "receive" ? "-receive-slip.jpg" : "-delivery-slip.jpg");
-    sendSpecJpgToWhatsApp(j.mobile, fname, spec);
+    var shopName = shop.name || "Sangam Computers Belgaum";
+    shareSpec(fname, spec, j.jobNo + (kind === "receive" ? " Job Card" : " Delivery Receipt"), (kind === "receive" ? "Job card " : "Delivery receipt ") + j.jobNo + " from " + shopName);
+  }
+
+  function shareInvoice(inv) {
+    var shopName = shop.name || "Sangam Computers Belgaum";
+    shareSpec(inv.no + "-tax-invoice.jpg", buildInvoiceCanvasSpec(inv), inv.no + " Tax Invoice", "Tax invoice " + inv.no + " from " + shopName);
   }
 
   /* ---------- Password-Protected Deletion Modal ---------- */
@@ -3716,7 +3885,7 @@ label.chk.bad input { accent-color: var(--danger); }
       el("button", { class: "btn small primary", type: "button", onclick: function() { openSlipModal("receive", j); } }, [document.createTextNode("Receive slip")]),
       el("button", { class: "btn small primary", type: "button", onclick: function() { openSlipModal("delivery", j); } }, [document.createTextNode("Delivery slip")]),
       el("button", { class: "btn small", type: "button", onclick: function() { openInvoiceEditor({ job: j }); } }, [document.createTextNode("GST invoice")]),
-      el("button", { class: "btn small", type: "button", onclick: function() { sendJobSlipJpgToWhatsApp(j); } }, [document.createTextNode("WhatsApp JPG")]),
+      el("button", { class: "btn small", type: "button", onclick: function() { shareJobSlip(j); } }, [document.createTextNode("Share")]),
       el("button", { class: "btn small", type: "button", onclick: function() { copyText(plainSlip(j)); } }, [document.createTextNode("Copy slip")]),
       delBtn
     ]);
@@ -4150,6 +4319,56 @@ label.chk.bad input { accent-color: var(--danger); }
   }
 
 
+
+  /* ---------- Colourful slip & invoice theme ---------- */
+  var COLOR_CSS = [
+    '.cf{--c1:#0284c7;--c2:#0d9488;--soft:#e0f2fe;border:2px solid var(--c1)!important;border-radius:14px;padding:0!important;overflow:hidden;background:#fff;color:#0f172a}',
+    '.cf.t-del{--c1:#059669;--c2:#0d9488;--soft:#d1fae5}',
+    '.cf.t-inv{--c1:#4f46e5;--c2:#9333ea;--soft:#e0e7ff}',
+    '.cf,.cf *{-webkit-print-color-adjust:exact;print-color-adjust:exact}',
+    '.cf .cf-band{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;color:#fff;overflow:hidden;',
+    'background:radial-gradient(circle at 94% 12%,rgba(255,255,255,.28) 0 46px,transparent 47px),radial-gradient(circle at 78% 120%,rgba(255,255,255,.2) 0 70px,transparent 71px),radial-gradient(circle at 4% 130%,rgba(255,255,255,.16) 0 60px,transparent 61px),linear-gradient(115deg,var(--c1),var(--c2))}',
+    '.cf .cf-band h1{color:#fff;font-size:23px;margin:0;letter-spacing:.01em}',
+    '.cf .cf-sub{color:rgba(255,255,255,.92);font-size:11px;margin-top:4px}',
+    '.cf .cf-brand,.cf .cf-right{position:relative;z-index:2}',
+    '.cf .cf-right{text-align:right}',
+    '.cf .cf-badge{display:inline-block;background:#fff;color:var(--c1);border-radius:999px;padding:5px 13px;font-weight:700;font-size:11px;letter-spacing:.05em}',
+    '.cf .cf-lab{font-size:11px;margin-top:6px;color:rgba(255,255,255,.95)}',
+    '.cf .cf-art{position:absolute;right:210px;top:50%;margin-top:-46px;width:120px;height:92px;opacity:.32;z-index:1}',
+    '.cf .cf-body{padding:14px 20px 8px;background:radial-gradient(circle at 100% 100%,var(--soft) 0 130px,transparent 131px)}',
+    '.cf .a4-h2{color:var(--c1);border-left:5px solid var(--c2);padding-left:9px;margin:16px 0 6px;font-size:12px}',
+    '.cf table.a4-kv{border-collapse:separate;border-spacing:0 3px}',
+    '.cf .a4-kv td{border:0;padding:5px 9px;background:#f8fafc}',
+    '.cf .a4-kv td.k{background:var(--soft);color:var(--c1);font-weight:700;border-radius:7px 0 0 7px;width:27%}',
+    '.cf .a4-kv td:last-child{border-radius:0 7px 7px 0}',
+    '.cf .a4-stmt-tbl{border-collapse:separate;border-spacing:0;border-radius:8px;overflow:hidden}',
+    '.cf .a4-stmt-tbl th{background:var(--c1);color:#fff;border:0;padding:7px 6px}',
+    '.cf .a4-stmt-tbl td{border-bottom:1px solid var(--soft)}',
+    '.cf .a4-stmt-tbl tbody tr:nth-child(even) td{background:var(--soft)}',
+    '.cf table.cf-tot{border-collapse:separate;border-spacing:0 3px}',
+    '.cf .cf-tot td{background:var(--soft);border:0;padding:5px 10px}',
+    '.cf .cf-tot td:first-child{border-radius:7px 0 0 7px}.cf .cf-tot td:last-child{border-radius:0 7px 7px 0}',
+    '.cf .cf-tot tr.a4-tot td{background:var(--c1);color:#fff;font-weight:700;font-size:13px;border-top:0}',
+    '.cf .a4-box{border:1px solid var(--c1);border-radius:3px}',
+    '.cf .cf-ok .a4-box{background:#16a34a;border-color:#16a34a;color:#fff}',
+    '.cf .cf-bad .a4-box{background:#dc2626;border-color:#dc2626;color:#fff}',
+    '.cf .a4-terms{background:var(--soft);border-left:5px solid var(--c2);border-radius:8px;padding:8px 11px;margin-top:14px;color:#1e293b}',
+    '.cf .a4-sig div{border-top:2px solid var(--c1);color:var(--c1);font-weight:700}',
+    '.cf .cf-wave{display:block;width:100%;height:20px;margin-top:10px}'
+  ].join('');
+
+  (function() {
+    var st = document.createElement("style");
+    st.id = "cf-style";
+    st.textContent = COLOR_CSS;
+    document.head.appendChild(st);
+  })();
+
+  var ART_LAPTOP = '<svg class="cf-art" viewBox="0 0 120 92" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="8" width="76" height="50" rx="6"/><path d="M10 68h100l-7 10H17z"/><path d="M46 26l-9 11 9 11M74 26l9 11-9 11M65 22l-10 30"/><circle cx="104" cy="14" r="8"/><path d="M104 2v4M104 22v4M92 14h4M112 14h4"/></svg>';
+  var ART_CHECK = '<svg class="cf-art" viewBox="0 0 120 92" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="14" width="64" height="44" rx="6"/><path d="M6 68h80l-6 9H12z"/><circle cx="92" cy="50" r="22"/><path d="M81 50l8 8 14-16"/></svg>';
+  var ART_RECEIPT = '<svg class="cf-art" viewBox="0 0 120 92" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 6h56v76l-9-6-9 6-9-6-9 6-9-6-11 6z"/><path d="M34 26h32M34 40h32M34 54h20"/><circle cx="92" cy="30" r="18"/><path d="M85 22h14M85 28h14M88 22c8 0 8 12 0 12l9 10"/></svg>';
+  var CF_WAVE = '<svg class="cf-wave" viewBox="0 0 800 20" preserveAspectRatio="none" aria-hidden="true"><path style="fill:var(--c2);opacity:.55" d="M0 8Q50 0 100 8T200 8T300 8T400 8T500 8T600 8T700 8T800 8V20H0Z"/><path style="fill:var(--c1)" d="M0 13Q50 5 100 13T200 13T300 13T400 13T500 13T600 13T700 13T800 13V20H0Z"/></svg>';
+
   /* ---------- Customer contacts ---------- */
   function saveContacts() { syncDesktopState({ contacts: contacts }); }
   function saveInvoices() { syncDesktopState({ invoices: invoices }); }
@@ -4532,11 +4751,13 @@ label.chk.bad input { accent-color: var(--danger); }
              : '<tr><td>CGST</td><td class="num">' + fmt2(c.cgst) + '</td></tr><tr><td>SGST</td><td class="num">' + fmt2(c.sgst) + '</td></tr>') +
       '<tr><td>Round off</td><td class="num">' + (c.round < 0 ? "- " : "") + fmt2(Math.abs(c.round)) + '</td></tr>' +
       '<tr class="a4-tot"><td>INVOICE TOTAL</td><td class="num">' + fmt2(c.total) + '</td></tr>';
-    return '<section class="a4-copy">' +
-      '<div class="a4-head"><div><h1>' + esc(name) + '</h1>' +
-      (sub ? '<div class="a4-sub">' + sub + '</div>' : '') +
-      (shop.gstin ? '<div class="a4-sub"><b>GSTIN:</b> ' + esc(shop.gstin) + '</div>' : '') +
-      '</div><div class="a4-tagline"><b style="font-size:14px">TAX INVOICE</b><br>Invoice no.: <b>' + esc(inv.no) + '</b><br>Date: ' + esc(fmtDate(inv.date)) + '</div></div>' +
+    return '<section class="a4-copy cf t-inv">' +
+      '<div class="cf-band"><div class="cf-brand"><h1>' + esc(name) + '</h1>' +
+      (sub ? '<div class="cf-sub">' + sub + '</div>' : '') +
+      (shop.gstin ? '<div class="cf-sub"><b>GSTIN:</b> ' + esc(shop.gstin) + '</div>' : '') +
+      '</div>' + ART_RECEIPT +
+      '<div class="cf-right"><span class="cf-badge">TAX INVOICE</span><div class="cf-lab">Invoice no.: <b>' + esc(inv.no) + '</b><br>Date: ' + esc(fmtDate(inv.date)) + '</div></div></div>' +
+      '<div class="cf-body">' +
       '<h2 class="a4-h2">Bill to</h2><table class="a4-kv">' +
       '<tr><td class="k">Name</td><td>' + esc(cu.name) + '</td></tr>' +
       (cu.address ? '<tr><td class="k">Address</td><td>' + esc(cu.address) + '</td></tr>' : '') +
@@ -4544,12 +4765,12 @@ label.chk.bad input { accent-color: var(--danger); }
       '<tr><td class="k">Customer GSTIN</td><td>' + esc(cu.gstin || "Unregistered") + '</td></tr>' +
       '<tr><td class="k">Place of supply</td><td>' + (inter ? "Other state (IGST)" : "Same state (CGST + SGST)") + '</td></tr>' +
       '</table>' +
-      '<table class="a4-stmt-tbl" style="margin-top:12px"><thead><tr><th>#</th><th>Description</th><th>HSN/SAC</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Taxable</th><th class="num">GST</th><th class="num">Tax</th><th class="num">Total</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<table class="a4-kv" style="width:52%;margin:12px 0 0 auto">' + tot + '</table>' +
+      '<table class="a4-stmt-tbl" style="margin-top:14px"><thead><tr><th>#</th><th>Description</th><th>HSN/SAC</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Taxable</th><th class="num">GST</th><th class="num">Tax</th><th class="num">Total</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<table class="a4-kv cf-tot" style="width:52%;margin:12px 0 0 auto">' + tot + '</table>' +
       '<p class="a4-terms"><b>Amount in words:</b> ' + esc(rupeesInWords(c.total)) + '</p>' +
       (inv.inclusive ? '<p class="a4-terms">Rates shown include GST; taxable value is calculated back from the inclusive rate.</p>' : '') +
       '<div class="a4-sig"><div>Customer signature</div><div>For ' + esc(name) + '</div></div>' +
-      '</section>';
+      '</div>' + CF_WAVE + '</section>';
   }
 
   function buildInvoiceCanvasSpec(inv) {
@@ -4564,9 +4785,12 @@ label.chk.bad input { accent-color: var(--danger); }
     summary.push(["INVOICE TOTAL", fmt2(c.total)]);
     return {
       mode: "statement",
+      theme: "invoice",
+      badgeTitle: "TAX INVOICE",
+      badgeSub: inv.no + " · " + fmtDate(inv.date),
       shopName: name,
       shopSub: sub,
-      title: "TAX INVOICE " + inv.no + " · " + fmtDate(inv.date),
+      title: "Invoice " + inv.no + " · " + fmtDate(inv.date),
       period: ("Bill to: " + cu.name + (cu.gstin ? " · GSTIN " + cu.gstin : "") + (cu.address ? " · " + cu.address : "")).slice(0, 95),
       summary: summary,
       headers: ["S.No", "HSN/SAC", "Description", "Qty × Rate · GST", "Amount"],
@@ -4630,6 +4854,7 @@ label.chk.bad input { accent-color: var(--danger); }
         el("td", { class: "num", text: fmt2(c.total) }),
         el("td", {}, [el("div", { style: "display:flex;gap:6px;flex-wrap:wrap" }, [
           el("button", { class: "btn small primary", type: "button", onclick: function() { openInvoiceModal(v); } }, [document.createTextNode("View / Print")]),
+          el("button", { class: "btn small", type: "button", onclick: function() { shareInvoice(v); } }, [document.createTextNode("Share")]),
           el("button", { class: "btn small", type: "button", onclick: function() { openInvoiceEditor({ invoice: v }); } }, [document.createTextNode("Edit")]),
           el("button", { class: "btn small danger", type: "button", onclick: function() { openInvoiceDeleteModal(v); } }, [document.createTextNode("Delete")])
         ])])
@@ -4709,7 +4934,7 @@ label.chk.bad input { accent-color: var(--danger); }
     var items = (list || checkList(j.type)).filter(function(p) { return ticked && ticked[p[0]]; });
     if (!items.length) return "";
     return '<h2 class="a4-h2">' + heading + '</h2><div class="a4-checks">' +
-      items.map(function(p) { return '<div><span class="a4-box">' + mark + '</span>' + esc(p[1]) + '</div>'; }).join("") +
+      items.map(function(p) { return '<div class="' + (mark === "&#10003;" ? "cf-ok" : "cf-bad") + '"><span class="a4-box">' + mark + '</span>' + esc(p[1]) + '</div>'; }).join("") +
       '</div>';
   }
 
@@ -4753,11 +4978,13 @@ label.chk.bad input { accent-color: var(--danger); }
       ? '<div style="margin-top:8px"><h2 class="a4-h2">Device Photo</h2><img src="' + j.photo + '" style="max-height:135px;border:1px solid #999;border-radius:4px"></div>'
       : '';
 
-    return '<section class="a4-copy">' +
-      '<div class="a4-head">' +
-        '<div><h1>' + esc(name) + '</h1><div class="a4-sub">' + sub + '</div></div>' +
-        '<div class="a4-tagline"><b>' + (rc ? "JOB CARD &ndash; DEVICE RECEIVED" : "DELIVERY RECEIPT") + '</b><br>' + esc(label) + '</div>' +
+    return '<section class="a4-copy cf ' + (rc ? 't-rec' : 't-del') + '">' +
+      '<div class="cf-band">' +
+        '<div class="cf-brand"><h1>' + esc(name) + '</h1>' + (sub ? '<div class="cf-sub">' + sub + '</div>' : '') + '</div>' +
+        (rc ? ART_LAPTOP : ART_CHECK) +
+        '<div class="cf-right"><span class="cf-badge">' + (rc ? "JOB CARD &ndash; DEVICE RECEIVED" : "DELIVERY RECEIPT") + '</span><div class="cf-lab">' + esc(label) + '</div></div>' +
       '</div>' +
+      '<div class="cf-body">' +
       table +
       photoBlock +
       checksHtml(j, rc ? j.checkIn : j.checkOut, rc ? "Working at receiving" : "Working at delivery", "&#10003;") +
@@ -4767,6 +4994,7 @@ label.chk.bad input { accent-color: var(--danger); }
         ? "Please bring this card when collecting the device. Please keep a backup of your data."
         : "I have received the device above and checked it.") + '</p>' +
       '<div class="a4-sig"><div>Customer signature</div><div>For ' + esc(name) + '</div></div>' +
+      '</div>' + CF_WAVE +
       '</section>';
   }
 
@@ -4783,6 +5011,7 @@ label.chk.bad input { accent-color: var(--danger); }
       '.a4-terms{margin:10px 0 0;color:#333}.a4-sig{display:flex;justify-content:space-between;margin-top:28px}.a4-sig div{border-top:1px solid #111;width:42%;text-align:center;padding-top:4px}' +
       '.a4-stmt-tbl{width:100%;border-collapse:collapse;margin-top:8px}.a4-stmt-tbl th,.a4-stmt-tbl td{text-align:left;padding:5px 6px;border-bottom:1px solid #ccc;vertical-align:top}' +
       '.a4-stmt-tbl th{font-size:11px;text-transform:uppercase;color:#444}.a4-stmt-tbl .num{text-align:right;white-space:nowrap}.a4-sumtbl{width:58%;margin-bottom:12px}.a4-tot td{font-weight:bold;border-top:2px solid #111}' +
+      COLOR_CSS +
       '@media print{.bar{display:none}body{padding:0}.a4-copy{margin-bottom:8mm}}' +
       '</style></head><body><div class="bar"><button onclick="window.print()">Print</button><span>A4 Printable Document</span></div>' +
       innerHtml + '</body></html>';
@@ -5658,11 +5887,10 @@ label.chk.bad input { accent-color: var(--danger); }
       var tag = (stMode === "week" ? "weekly" : "monthly") + stSlug() + "-" + d.range[0];
       saveSpecAsPdf("payment-statement-" + tag + ".pdf", buildStatementCanvasSpec(d));
     });
-    $("st-wa").addEventListener("click", function() {
+    $("st-share").addEventListener("click", function() {
       var d = stData();
       var tag = (stMode === "week" ? "weekly" : "monthly") + stSlug() + "-" + d.range[0];
-      var dealerObj = (stDealerFilter !== "all" && stDealerFilter !== "walkin") ? dealers.find(function(x) { return x.id === stDealerFilter; }) : null;
-      sendSpecJpgToWhatsApp(dealerObj ? dealerObj.mobile : "", "payment-statement-" + tag + ".jpg", buildStatementCanvasSpec(d));
+      shareSpec("payment-statement-" + tag + ".jpg", buildStatementCanvasSpec(d), "Payment statement", "");
     });
     $("st-download").addEventListener("click", function() { openStatementModal(true); });
     $("st-csv").addEventListener("click", exportStatementCsv);
@@ -5688,11 +5916,10 @@ label.chk.bad input { accent-color: var(--danger); }
       var tag = (dstMode === "week" ? "weekly" : "monthly") + dstSlug() + "-" + d.range[0];
       saveSpecAsPdf("dealer-statement-" + tag + ".pdf", buildDealerStatementCanvasSpec(d));
     });
-    $("dst-wa").addEventListener("click", function() {
+    $("dst-share").addEventListener("click", function() {
       var d = dstData();
       var tag = (dstMode === "week" ? "weekly" : "monthly") + dstSlug() + "-" + d.range[0];
-      var dealerObj = dstDealerPick !== "all" ? dealers.find(function(x) { return x.id === dstDealerPick; }) : null;
-      sendSpecJpgToWhatsApp(dealerObj ? dealerObj.mobile : "", "dealer-statement-" + tag + ".jpg", buildDealerStatementCanvasSpec(d));
+      shareSpec("dealer-statement-" + tag + ".jpg", buildDealerStatementCanvasSpec(d), "Dealer statement", "");
     });
     $("dst-download").addEventListener("click", function() { openDealerStatementModal(true); });
     $("dst-csv").addEventListener("click", exportDealerStatementCsv);
@@ -5703,10 +5930,9 @@ label.chk.bad input { accent-color: var(--danger); }
       var html = currentModalHtml || buildFullStandaloneHtml($("modal-title").textContent || "Print", $("modal-content").innerHTML);
       triggerPrintDocument(html, currentModalFilename);
     });
-    $("modal-wa-btn").addEventListener("click", function() {
+    $("modal-share-btn").addEventListener("click", function() {
       if (!currentModalSpec) return;
-      var spec = modalSpec();
-      sendSpecJpgToWhatsApp(currentModalWaPhone, currentModalFilename, spec);
+      shareSpec(currentModalFilename, modalSpec(), $("modal-title").textContent, "");
     });
     $("modal-pdf-btn").addEventListener("click", function() {
       if (!currentModalSpec) return;
