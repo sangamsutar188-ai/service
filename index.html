@@ -3974,6 +3974,7 @@ body:has(#app-wrap:not([hidden])) {
       var found = users.find(function(u) { return u.id === data.userId; });
       if (found) {
         currentUser = found;
+        resetAutoLogoutTimer();
         return true;
       }
     } catch (e) {}
@@ -4044,11 +4045,38 @@ body:has(#app-wrap:not([hidden])) {
     $("login-form").reset();
     $("login-remember").checked = remember;
     updateAuthUI();
+    resetAutoLogoutTimer();
     render();
     toast("Signed in successfully");
   }
 
+  var autoLogoutTimer = null;
+  var AUTO_LOGOUT_MS = 5 * 60 * 1000;
+
+  function resetAutoLogoutTimer() {
+    clearTimeout(autoLogoutTimer);
+    if (!currentUser) return;
+    autoLogoutTimer = setTimeout(function() {
+      if (!currentUser) return;
+      handleLogout();
+      toast("Logged out automatically due to inactivity");
+    }, AUTO_LOGOUT_MS);
+  }
+
+  ["mousemove", "mousedown", "pointerdown", "keydown", "touchstart", "scroll", "click"].forEach(function(evtName) {
+    document.addEventListener(evtName, function() {
+      if (currentUser) resetAutoLogoutTimer();
+    }, { passive: true });
+  });
+
+  document.addEventListener("visibilitychange", function() {
+    if (!document.hidden && currentUser) {
+      resetAutoLogoutTimer();
+    }
+  });
+
   function handleLogout() {
+    clearTimeout(autoLogoutTimer);
     clearTimeout(autoLockTimer);
     purchasesUnlocked = false;
     suppliersUnlocked = false;
