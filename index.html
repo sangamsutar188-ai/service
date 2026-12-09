@@ -2142,14 +2142,6 @@ label.chk.bad input { accent-color: var(--danger); }
       </div>
     </div>
 
-    <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <div>
-        <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);font-weight:700">Machine ID</div>
-        <div id="login-machine-id" style="font-family:var(--font-mono);font-size:0.9rem;font-weight:700;color:var(--accent);margin-top:1px">RD-XXXX-XXXX</div>
-      </div>
-      <button class="btn small" type="button" id="login-copy-id">Copy ID</button>
-    </div>
-
     <form class="auth-form" id="login-form" novalidate>
       <div class="field">
         <label for="login-user">Username</label>
@@ -3950,7 +3942,6 @@ label.chk.bad input { accent-color: var(--danger); }
     var licCheck = checkStoredLicense();
     var devId = getDeviceId();
     if ($("lic-device-id")) $("lic-device-id").textContent = devId;
-    if ($("login-machine-id")) $("login-machine-id").textContent = devId;
     if (!licCheck.ok) {
       $("license-screen").hidden = false;
       $("auth-screen").hidden = true;
@@ -10205,7 +10196,6 @@ label.chk.bad input { accent-color: var(--danger); }
       $("login-pw-toggle").textContent = show ? "Hide" : "Show";
     });
     $("login-form").addEventListener("submit", handleLogin);
-  if ($("login-copy-id")) $("login-copy-id").addEventListener("click", function() { copyText(getDeviceId(), "Machine ID copied"); });
 
     if ($("lic-device-id")) $("lic-device-id").textContent = getDeviceId();
     if ($("lic-copy-id")) {
