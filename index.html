@@ -1276,12 +1276,542 @@ label.chk.bad input { accent-color: var(--danger); }
 .pw-toggle { color: var(--muted); }
 .pw-toggle:hover { color: var(--fg); background: var(--accent-soft); }
 
+
+/* ============================================================
+   LAPTOP GRAPHICS THEMES (Post-Login & Login Screen)
+   ============================================================ */
+:root[data-theme="laptop-lab"] {
+  --bg: #E7F2FA;
+  --surface: #FFFFFF;
+  --surface-2: #F2F8FD;
+  --fg: #0F2334;
+  --muted: #4C6980;
+  --line: #C7DDF0;
+  --accent: #0284C7;
+  --accent-hover: #0369A1;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #DCEFFC;
+  --danger: #B3261E;
+  --focus: #0284C7;
+  --banner-c1: #0284C7;
+  --banner-c2: #0D9488;
+  --banner-c3: #0F172A;
+  --live-1: rgba(2, 132, 199, 0.24);
+  --live-2: rgba(13, 148, 136, 0.20);
+  --live-3: rgba(56, 189, 248, 0.16);
+  --live-4: rgba(14, 165, 233, 0.14);
+  --live-grid: rgba(2, 132, 199, 0.08);
+  color-scheme: light;
+}
+:root[data-theme="laptop-lab"] .app-live-bg {
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22260%22%20height%3D%22200%22%20viewBox%3D%220%200%20260%20200%22%20fill%3D%22none%22%3E%0A%20%20%3Cg%20stroke%3D%22%230284C7%22%20stroke-opacity%3D%220.16%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%3Crect%20x%3D%2226%22%20y%3D%2222%22%20width%3D%2276%22%20height%3D%2248%22%20rx%3D%225%22/%3E%0A%20%20%20%20%3Cpolyline%20points%3D%2236%2C48%2048%2C48%2054%2C36%2062%2C58%2070%2C42%2078%2C48%2092%2C48%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M16%2072h96l-6%208H22z%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M110%2046h42l14%2014h46%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22215%22%20cy%3D%2260%22%20r%3D%223.5%22%20fill%3D%22%230284C7%22%20fill-opacity%3D%220.22%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22158%22%20y%3D%22106%22%20width%3D%2268%22%20height%3D%2244%22%20rx%3D%225%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22170%22%20y1%3D%22120%22%20x2%3D%22202%22%20y2%3D%22120%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22170%22%20y1%3D%22130%22%20x2%3D%22214%22%20y2%3D%22130%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M148%20152h88l-6%207h-76z%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2244%22%20y%3D%22122%22%20width%3D%2226%22%20height%3D%2226%22%20rx%3D%223%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M40%20128h4M40%20135h4M40%20142h4M70%20128h4M70%20135h4M70%20142h4M51%20118v4M58%20118v4M65%20118v4M51%20148v4M58%20148v4M65%20148v4%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E"),
+    radial-gradient(circle at 12% 16%, var(--live-1), transparent 44%),
+    radial-gradient(circle at 86% 20%, var(--live-2), transparent 46%),
+    linear-gradient(to right, var(--live-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--live-grid) 1px, transparent 1px);
+  background-size: 260px 200px, 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+}
+
+:root[data-theme="pcb-emerald"] {
+  --bg: #081511;
+  --surface: #0F221C;
+  --surface-2: #152E26;
+  --fg: #E6F5EF;
+  --muted: #8AB0A2;
+  --line: #214237;
+  --accent: #10B981;
+  --accent-hover: #34D399;
+  --accent-fg: #041F16;
+  --accent-soft: #12382C;
+  --danger: #FF8A80;
+  --focus: #34D399;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.6);
+  --s-received-bg: #163847;   --s-received-fg: #A5F3FC;
+  --s-diagnosing-bg: #423310; --s-diagnosing-fg: #FDE68A;
+  --s-parts-bg: #32244D;      --s-parts-fg: #DDD6FE;
+  --s-ready-bg: #14432C;      --s-ready-fg: #A7F3D0;
+  --s-delivered-bg: #22342E;  --s-delivered-fg: #B8CBC2;
+  --banner-c1: #059669;
+  --banner-c2: #0D9488;
+  --banner-c3: #04140F;
+  --live-1: rgba(16, 185, 129, 0.24);
+  --live-2: rgba(245, 158, 11, 0.14);
+  --live-3: rgba(52, 211, 153, 0.16);
+  --live-4: rgba(20, 184, 166, 0.14);
+  --live-grid: rgba(52, 211, 153, 0.08);
+  --art-hue: -35deg;
+  color-scheme: dark;
+}
+:root[data-theme="pcb-emerald"] .app-live-bg {
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22260%22%20height%3D%22200%22%20viewBox%3D%220%200%20260%20200%22%20fill%3D%22none%22%3E%0A%20%20%3Cg%20stroke%3D%22%2334D399%22%20stroke-opacity%3D%220.20%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%3Crect%20x%3D%2224%22%20y%3D%2224%22%20width%3D%2280%22%20height%3D%2250%22%20rx%3D%225%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2232%22%20y%3D%2231%22%20width%3D%2264%22%20height%3D%2236%22%20rx%3D%222%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M46%2049l8-7M46%2049l8%207M82%2049l-8-7M82%2049l-8%207M67%2041l-6%2016%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M14%2076h100l-7%208H21z%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22156%22%20y%3D%2234%22%20width%3D%2238%22%20height%3D%2238%22%20rx%3D%224%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22165%22%20y%3D%2243%22%20width%3D%2220%22%20height%3D%2220%22%20rx%3D%222%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M150%2042h6M150%2053h6M150%2064h6M194%2042h6M194%2053h6M194%2064h6M164%2028v6M175%2028v6M186%2028v6M164%2072v6M175%2072v6M186%2072v6%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M112%2052h36M175%2078v36l-24%2024H82%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2280%22%20cy%3D%22138%22%20r%3D%224%22%20fill%3D%22%23FBBF24%22%20fill-opacity%3D%220.28%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22134%22%20y%3D%22122%22%20width%3D%2276%22%20height%3D%2246%22%20rx%3D%225%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M124%20170h96l-6%207h-84z%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E"),
+    radial-gradient(circle at 12% 16%, var(--live-1), transparent 44%),
+    radial-gradient(circle at 86% 20%, var(--live-2), transparent 46%),
+    linear-gradient(to right, var(--live-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--live-grid) 1px, transparent 1px);
+  background-size: 260px 200px, 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+}
+
+:root[data-theme="cyber-laptop"] {
+  --bg: #0A0D18;
+  --surface: #12172A;
+  --surface-2: #192038;
+  --fg: #F1F5F9;
+  --muted: #94A3B8;
+  --line: #283352;
+  --accent: #38BDF8;
+  --accent-hover: #7DD3FC;
+  --accent-fg: #061826;
+  --accent-soft: #162B45;
+  --danger: #FF8A80;
+  --focus: #38BDF8;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.6);
+  --s-received-bg: #1E3A5F;   --s-received-fg: #BAE6FD;
+  --s-diagnosing-bg: #453211; --s-diagnosing-fg: #FDE68A;
+  --s-parts-bg: #3B1F54;      --s-parts-fg: #F5D0FE;
+  --s-ready-bg: #14432C;      --s-ready-fg: #A7F3D0;
+  --s-delivered-bg: #273244;  --s-delivered-fg: #CBD5E1;
+  --banner-c1: #0284C7;
+  --banner-c2: #9333EA;
+  --banner-c3: #090D16;
+  --live-1: rgba(56, 189, 248, 0.26);
+  --live-2: rgba(217, 70, 239, 0.20);
+  --live-3: rgba(99, 102, 241, 0.18);
+  --live-4: rgba(14, 165, 233, 0.16);
+  --live-grid: rgba(56, 189, 248, 0.09);
+  --art-hue: 25deg;
+  color-scheme: dark;
+}
+:root[data-theme="cyber-laptop"] .app-live-bg {
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22260%22%20height%3D%22200%22%20viewBox%3D%220%200%20260%20200%22%20fill%3D%22none%22%3E%0A%20%20%3Cg%20stroke%3D%22%2338BDF8%22%20stroke-opacity%3D%220.22%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%3Cpolygon%20points%3D%2234%2C24%20104%2C24%20104%2C70%2034%2C70%22/%3E%0A%20%20%20%20%3Cpolyline%20points%3D%2244%2C54%2058%2C40%2068%2C50%2084%2C34%2094%2C44%22%20stroke%3D%22%23E879F9%22%20stroke-opacity%3D%220.26%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%2220%2C73%20118%2C73%20110%2C82%2028%2C82%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M122%2048h46l18%2018h48%22%20stroke%3D%22%23E879F9%22%20stroke-opacity%3D%220.22%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22148%22%20y%3D%22106%22%20width%3D%2278%22%20height%3D%2248%22%20rx%3D%224%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22160%22%20y1%3D%22122%22%20x2%3D%22212%22%20y2%3D%22122%22%20stroke%3D%22%23E879F9%22%20stroke-opacity%3D%220.24%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22160%22%20y1%3D%22134%22%20x2%3D%22196%22%20y2%3D%22134%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22136%2C156%20238%2C156%20230%2C164%20144%2C164%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E"),
+    radial-gradient(circle at 12% 16%, var(--live-1), transparent 44%),
+    radial-gradient(circle at 86% 20%, var(--live-2), transparent 46%),
+    linear-gradient(to right, var(--live-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--live-grid) 1px, transparent 1px);
+  background-size: 260px 200px, 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+}
+
+:root[data-theme="ultrabook-silver"] {
+  --bg: #ECEFF3;
+  --surface: #FFFFFF;
+  --surface-2: #F6F8FA;
+  --fg: #18202C;
+  --muted: #5A6678;
+  --line: #D3DAE3;
+  --accent: #334155;
+  --accent-hover: #1E293B;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #E2E8F0;
+  --danger: #B3261E;
+  --focus: #334155;
+  --banner-c1: #334155;
+  --banner-c2: #64748B;
+  --banner-c3: #0F172A;
+  --live-1: rgba(100, 116, 139, 0.18);
+  --live-2: rgba(71, 85, 105, 0.16);
+  --live-3: rgba(148, 163, 184, 0.16);
+  --live-4: rgba(51, 65, 85, 0.12);
+  --live-grid: rgba(71, 85, 105, 0.07);
+  color-scheme: light;
+}
+:root[data-theme="ultrabook-silver"] .app-live-bg {
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22260%22%20height%3D%22200%22%20viewBox%3D%220%200%20260%20200%22%20fill%3D%22none%22%3E%0A%20%20%3Cg%20stroke%3D%22%23475569%22%20stroke-opacity%3D%220.14%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%3Crect%20x%3D%2228%22%20y%3D%2224%22%20width%3D%2278%22%20height%3D%2248%22%20rx%3D%226%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%2262%22%20y1%3D%2229%22%20x2%3D%2272%22%20y2%3D%2229%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M18%2074h98l-5%206H23z%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22152%22%20y%3D%22108%22%20width%3D%2274%22%20height%3D%2246%22%20rx%3D%226%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M142%20156h94l-5%206h-84z%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M114%2048h52l14%2014h44%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22226%22%20cy%3D%2262%22%20r%3D%223%22%20fill%3D%22%23475569%22%20fill-opacity%3D%220.18%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E"),
+    radial-gradient(circle at 12% 16%, var(--live-1), transparent 44%),
+    radial-gradient(circle at 86% 20%, var(--live-2), transparent 46%),
+    linear-gradient(to right, var(--live-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--live-grid) 1px, transparent 1px);
+  background-size: 260px 200px, 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+}
+
+:root[data-theme="bios-blueprint"] {
+  --bg: #E2F1FA;
+  --surface: #FFFFFF;
+  --surface-2: #F0F8FE;
+  --fg: #0C253B;
+  --muted: #456987;
+  --line: #BDD8EE;
+  --accent: #0369A1;
+  --accent-hover: #075985;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #D7ECFA;
+  --danger: #B3261E;
+  --focus: #0369A1;
+  --banner-c1: #0369A1;
+  --banner-c2: #0284C7;
+  --banner-c3: #082F49;
+  --live-1: rgba(3, 105, 161, 0.22);
+  --live-2: rgba(14, 165, 233, 0.18);
+  --live-3: rgba(56, 189, 248, 0.16);
+  --live-4: rgba(2, 132, 199, 0.14);
+  --live-grid: rgba(3, 105, 161, 0.10);
+  color-scheme: light;
+}
+:root[data-theme="bios-blueprint"] .app-live-bg {
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22260%22%20height%3D%22200%22%20viewBox%3D%220%200%20260%20200%22%20fill%3D%22none%22%3E%0A%20%20%3Cg%20stroke%3D%22%230369A1%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%3Crect%20x%3D%2224%22%20y%3D%2222%22%20width%3D%2284%22%20height%3D%2252%22%20rx%3D%224%22%20stroke-dasharray%3D%224%203%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2232%22%20y%3D%2229%22%20width%3D%2268%22%20height%3D%2238%22%20rx%3D%222%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M14%2076h104l-7%208H21z%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%2266%22%20y1%3D%2214%22%20x2%3D%2266%22%20y2%3D%2290%22%20stroke-dasharray%3D%222%203%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%2210%22%20y1%3D%2248%22%20x2%3D%22122%22%20y2%3D%2248%22%20stroke-dasharray%3D%222%203%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22156%22%20y%3D%22104%22%20width%3D%2276%22%20height%3D%2248%22%20rx%3D%224%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22180%22%20y%3D%22116%22%20width%3D%2228%22%20height%3D%2224%22%20rx%3D%222%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M146%20154h96l-6%207h-84z%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M116%2048h44v34h52%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E"),
+    radial-gradient(circle at 12% 16%, var(--live-1), transparent 44%),
+    radial-gradient(circle at 86% 20%, var(--live-2), transparent 46%),
+    linear-gradient(to right, var(--live-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--live-grid) 1px, transparent 1px);
+  background-size: 260px 200px, 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+
+:root[data-theme="solder-amber"] {
+  --bg: #14100C;
+  --surface: #1F1913;
+  --surface-2: #292119;
+  --fg: #F7EFE6;
+  --muted: #B8A490;
+  --line: #3D3126;
+  --accent: #F59E0B;
+  --accent-hover: #FBBF24;
+  --accent-fg: #1F1302;
+  --accent-soft: #382814;
+  --danger: #FF8A80;
+  --focus: #F59E0B;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.6);
+  --s-received-bg: #1E3A5F;   --s-received-fg: #BAE6FD;
+  --s-diagnosing-bg: #453211; --s-diagnosing-fg: #FDE68A;
+  --s-parts-bg: #362359;      --s-parts-fg: #DDD6FE;
+  --s-ready-bg: #14432C;      --s-ready-fg: #A7F3D0;
+  --s-delivered-bg: #2E2924;  --s-delivered-fg: #D6CBC0;
+  --banner-c1: #D97706;
+  --banner-c2: #B45309;
+  --banner-c3: #1C1006;
+  --live-1: rgba(245, 158, 11, 0.24);
+  --live-2: rgba(234, 88, 12, 0.18);
+  --live-3: rgba(251, 191, 36, 0.14);
+  --live-4: rgba(217, 119, 6, 0.16);
+  --live-grid: rgba(245, 158, 11, 0.08);
+  --art-hue: -170deg;
+  color-scheme: dark;
+}
+:root[data-theme="solder-amber"] .app-live-bg {
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22260%22%20height%3D%22200%22%20viewBox%3D%220%200%20260%20200%22%20fill%3D%22none%22%3E%0A%20%20%3Cg%20stroke%3D%22%23F59E0B%22%20stroke-opacity%3D%220.20%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%3Crect%20x%3D%2226%22%20y%3D%2224%22%20width%3D%2278%22%20height%3D%2248%22%20rx%3D%225%22/%3E%0A%20%20%20%20%3Cpolyline%20points%3D%2238%2C50%2052%2C50%2058%2C36%2066%2C60%2074%2C42%2082%2C50%2094%2C50%22%20stroke%3D%22%23FB923C%22%20stroke-opacity%3D%220.28%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M16%2074h98l-6%208H22z%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22176%22%20cy%3D%2252%22%20r%3D%2216%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22176%22%20cy%3D%2252%22%20r%3D%227%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M112%2052h48M176%2068v34l-24%2024H92%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22144%22%20y%3D%22114%22%20width%3D%2274%22%20height%3D%2246%22%20rx%3D%225%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M134%20162h94l-6%207h-82z%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E"),
+    radial-gradient(circle at 12% 16%, var(--live-1), transparent 44%),
+    radial-gradient(circle at 86% 20%, var(--live-2), transparent 46%),
+    linear-gradient(to right, var(--live-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--live-grid) 1px, transparent 1px);
+  background-size: 260px 200px, 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+}
+
+/* Laptop graphic badge inside the hero banner for laptop themes */
+:root[data-theme="laptop-lab"] .hero-banner,
+:root[data-theme="pcb-emerald"] .hero-banner,
+:root[data-theme="cyber-laptop"] .hero-banner,
+:root[data-theme="ultrabook-silver"] .hero-banner,
+:root[data-theme="bios-blueprint"] .hero-banner,
+:root[data-theme="solder-amber"] .hero-banner {
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='120' viewBox='0 0 220 120' fill='none'%3E%3Cg stroke='%23FFFFFF' stroke-opacity='0.16' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='34' y='14' width='110' height='66' rx='7'/%3E%3Cpolyline points='48,50 68,50 77,32 88,66 99,42 108,50 130,50'/%3E%3Cpath d='M20 84h138l-9 11H29z'/%3E%3Crect x='164' y='24' width='34' height='34' rx='4'/%3E%3Cpath d='M158 32h6M158 41h6M158 50h6M198 32h6M198 41h6M198 50h6'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(125deg, var(--banner-c1) 0%, var(--banner-c2) 50%, var(--banner-c3) 100%);
+  background-repeat: no-repeat, no-repeat;
+  background-position: right 260px center, 0% 40%;
+  background-size: 220px 120px, 220% 220%;
+}
+
+
+/* ============================================================
+   REALISTIC FULL-COLOR LAPTOP THEMES (Live Animated Login & Workspace)
+   ============================================================ */
+@keyframes realLaptopDrift {
+  0%   { background-position: right 3.5% bottom 3.5%, 0 0, 0 0, 0 0; }
+  50%  { background-position: right 4.8% bottom 5.2%, 0 0, 0 0, 0 0; }
+  100% { background-position: right 3.0% bottom 4.2%, 0 0, 0 0, 0 0; }
+}
+
+:root[data-theme="real-studio-pro"] {
+  --bg: #DCEAF7;
+  --surface: rgba(255, 255, 255, 0.88);
+  --surface-2: rgba(241, 247, 253, 0.90);
+  --fg: #0F172A;
+  --muted: #475569;
+  --line: #CBD5E1;
+  --accent: #0284C7;
+  --accent-hover: #0369A1;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #E0F2FE;
+  --danger: #B91C1C;
+  --focus: #0284C7;
+  --banner-c1: #0284C7;
+  --banner-c2: #4F46E5;
+  --banner-c3: #0F172A;
+  --live-1: rgba(14, 165, 233, 0.24);
+  --live-2: rgba(99, 102, 241, 0.20);
+  --live-3: rgba(236, 72, 153, 0.14);
+  --live-4: rgba(56, 189, 248, 0.18);
+  --live-grid: rgba(2, 132, 199, 0.06);
+  color-scheme: light;
+}
+:root[data-theme="real-studio-pro"] .app-live-bg {
+  background-color: #DCEAF7;
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22520%22%20height%3D%22360%22%20viewBox%3D%220%200%20520%20360%22%20fill%3D%22none%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22aluLid%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23E2E8F0%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%2394A3B8%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23475569%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22scrGrad1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230EA5E9%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22%236366F1%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23EC4899%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22baseDeck%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F1F5F9%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2265%25%22%20stop-color%3D%22%23CBD5E1%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2364748B%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3CradialGradient%20id%3D%22floorShadow%22%20cx%3D%2250%25%22%20cy%3D%2250%25%22%20r%3D%2250%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%20stop-opacity%3D%220.34%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230F172A%22%20stop-opacity%3D%220%22/%3E%0A%20%20%20%20%3C/radialGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Cellipse%20cx%3D%22260%22%20cy%3D%22306%22%20rx%3D%22220%22%20ry%3D%2222%22%20fill%3D%22url%28%23floorShadow%29%22%3E%0A%20%20%20%20%3Canimate%20attributeName%3D%22rx%22%20values%3D%22220%3B205%3B220%22%20dur%3D%225s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3Canimate%20attributeName%3D%22opacity%22%20values%3D%220.95%3B0.7%3B0.95%22%20dur%3D%225s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%3C/ellipse%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22translate%22%20values%3D%220%2C0%3B%200%2C-6%3B%200%2C0%22%20dur%3D%225s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2292%22%20y%3D%2234%22%20width%3D%22336%22%20height%3D%22214%22%20rx%3D%2214%22%20fill%3D%22url%28%23aluLid%29%22%20stroke%3D%22%23334155%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2298%22%20y%3D%2240%22%20width%3D%22324%22%20height%3D%22202%22%20rx%3D%2210%22%20fill%3D%22%23090D16%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22106%22%20y%3D%2248%22%20width%3D%22308%22%20height%3D%22184%22%20rx%3D%225%22%20fill%3D%22url%28%23scrGrad1%29%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22355%22%20cy%3D%2295%22%20r%3D%2256%22%20fill%3D%22%23F472B6%22%20fill-opacity%3D%220.38%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22r%22%20values%3D%2256%3B66%3B56%22%20dur%3D%226s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/circle%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22155%22%20cy%3D%22185%22%20r%3D%2264%22%20fill%3D%22%2338BDF8%22%20fill-opacity%3D%220.35%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22r%22%20values%3D%2264%3B54%3B64%22%20dur%3D%226s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/circle%3E%0A%20%20%20%20%3C%21--%20Live%20Oscilloscope%20Card%20--%3E%0A%20%20%20%20%3Crect%20x%3D%22120%22%20y%3D%2262%22%20width%3D%22132%22%20height%3D%2276%22%20rx%3D%228%22%20fill%3D%22%230F172A%22%20fill-opacity%3D%220.68%22%20stroke%3D%22%23FFFFFF%22%20stroke-opacity%3D%220.35%22/%3E%0A%20%20%20%20%3Cpolyline%20points%3D%22130%2C114%20150%2C114%20160%2C88%20172%2C124%20184%2C96%20196%2C110%20238%2C110%22%20stroke%3D%22%2334D399%22%20stroke-opacity%3D%220.28%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%20%20%3Cpolyline%20points%3D%22130%2C114%20150%2C114%20160%2C88%20172%2C124%20184%2C96%20196%2C110%20238%2C110%22%20stroke%3D%22%2334D399%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-dasharray%3D%2285%2045%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22stroke-dashoffset%22%20from%3D%22130%22%20to%3D%220%22%20dur%3D%221.8s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/polyline%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22238%22%20cy%3D%2275%22%20r%3D%223.5%22%20fill%3D%22%2334D399%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22opacity%22%20values%3D%221%3B0.2%3B1%22%20dur%3D%221s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/circle%3E%0A%20%20%20%20%3Crect%20x%3D%22130%22%20y%3D%2272%22%20width%3D%2254%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%2338BDF8%22/%3E%0A%20%20%20%20%3C%21--%20Live%20Telemetry%20Right%20Card%20--%3E%0A%20%20%20%20%3Crect%20x%3D%22264%22%20y%3D%2262%22%20width%3D%22136%22%20height%3D%22154%22%20rx%3D%228%22%20fill%3D%22%23FFFFFF%22%20fill-opacity%3D%220.18%22%20stroke%3D%22%23FFFFFF%22%20stroke-opacity%3D%220.35%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22276%22%20y%3D%2276%22%20width%3D%2284%22%20height%3D%228%22%20rx%3D%224%22%20fill%3D%22%23FFFFFF%22%20fill-opacity%3D%220.88%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22276%22%20y%3D%2294%22%20width%3D%22110%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22%23E0F2FE%22%20fill-opacity%3D%220.75%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22width%22%20values%3D%22110%3B78%3B110%22%20dur%3D%223.4s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/rect%3E%0A%20%20%20%20%3Crect%20x%3D%22276%22%20y%3D%22108%22%20width%3D%2296%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22%23E0F2FE%22%20fill-opacity%3D%220.75%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22width%22%20values%3D%2272%3B108%3B72%22%20dur%3D%224.1s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/rect%3E%0A%20%20%20%20%3Crect%20x%3D%22276%22%20y%3D%22132%22%20width%3D%22112%22%20height%3D%2268%22%20rx%3D%226%22%20fill%3D%22%230F172A%22%20fill-opacity%3D%220.5%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22332%22%20cy%3D%22166%22%20r%3D%2220%22%20stroke%3D%22%23FBBF24%22%20stroke-width%3D%225%22%20stroke-dasharray%3D%2284%2042%22%3E%0A%20%20%20%20%20%20%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22rotate%22%20from%3D%220%20332%20166%22%20to%3D%22360%20332%20166%22%20dur%3D%224s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/circle%3E%0A%20%20%20%20%3C%21--%20Webcam%20Notch%20--%3E%0A%20%20%20%20%3Crect%20x%3D%22242%22%20y%3D%2240%22%20width%3D%2236%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%23090D16%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22260%22%20cy%3D%2244%22%20r%3D%222.2%22%20fill%3D%22%2338BDF8%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22opacity%22%20values%3D%221%3B0.3%3B1%22%20dur%3D%221.5s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/circle%3E%0A%20%20%20%20%3C%21--%20Keyboard%20Deck%20--%3E%0A%20%20%20%20%3Cpolygon%20points%3D%2292%2C248%20428%2C248%20474%2C294%2046%2C294%22%20fill%3D%22url%28%23baseDeck%29%22%20stroke%3D%22%23475569%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22116%2C253%20404%2C253%20424%2C274%2096%2C274%22%20fill%3D%22%231E293B%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22112%22%20y1%3D%22258%22%20x2%3D%22408%22%20y2%3D%22258%22%20stroke%3D%22%2338BDF8%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%2212%203%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22stroke-opacity%22%20values%3D%220.35%3B0.85%3B0.35%22%20dur%3D%223s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/line%3E%0A%20%20%20%20%3Cline%20x1%3D%22107%22%20y1%3D%22263%22%20x2%3D%22413%22%20y2%3D%22263%22%20stroke%3D%22%2360A5FA%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%2214%203%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22102%22%20y1%3D%22268%22%20x2%3D%22418%22%20y2%3D%22268%22%20stroke%3D%22%23818CF8%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%2216%203%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22214%2C277%20306%2C277%20312%2C290%20208%2C290%22%20fill%3D%22%23E2E8F0%22%20stroke%3D%22%2394A3B8%22%20stroke-width%3D%221%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M46%20294h428v6c0%204-6%207-14%207H60c-8%200-14-3-14-7v-6z%22%20fill%3D%22%2364748B%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22232%22%20y%3D%22294%22%20width%3D%2256%22%20height%3D%223.5%22%20rx%3D%221.5%22%20fill%3D%22%2338BDF8%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E"),
+    radial-gradient(circle at 14% 18%, rgba(14, 165, 233, 0.28), transparent 46%),
+    radial-gradient(circle at 86% 80%, rgba(99, 102, 241, 0.24), transparent 48%),
+    linear-gradient(135deg, #D5E8F7 0%, #EEF4FB 50%, #DCE6F7 100%);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+  background-position: right 4% bottom 4%, 0 0, 0 0, 0 0;
+  background-size: min(540px, 46vw) auto, 100% 100%, 100% 100%, 100% 100%;
+  animation: realLaptopDrift 9s ease-in-out infinite alternate;
+}
+:root[data-theme="real-studio-pro"] .auth-screen {
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22520%22%20height%3D%22360%22%20viewBox%3D%220%200%20520%20360%22%20fill%3D%22none%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22aluLid%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23E2E8F0%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%2394A3B8%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23475569%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22scrGrad1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230EA5E9%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22%236366F1%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23EC4899%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22baseDeck%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F1F5F9%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2265%25%22%20stop-color%3D%22%23CBD5E1%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2364748B%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3CradialGradient%20id%3D%22floorShadow%22%20cx%3D%2250%25%22%20cy%3D%2250%25%22%20r%3D%2250%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%20stop-opacity%3D%220.34%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230F172A%22%20stop-opacity%3D%220%22/%3E%0A%20%20%20%20%3C/radialGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Cellipse%20cx%3D%22260%22%20cy%3D%22306%22%20rx%3D%22220%22%20ry%3D%2222%22%20fill%3D%22url%28%23floorShadow%29%22%3E%0A%20%20%20%20%3Canimate%20attributeName%3D%22rx%22%20values%3D%22220%3B205%3B220%22%20dur%3D%225s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3Canimate%20attributeName%3D%22opacity%22%20values%3D%220.95%3B0.7%3B0.95%22%20dur%3D%225s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%3C/ellipse%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22translate%22%20values%3D%220%2C0%3B%200%2C-6%3B%200%2C0%22%20dur%3D%225s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2292%22%20y%3D%2234%22%20width%3D%22336%22%20height%3D%22214%22%20rx%3D%2214%22%20fill%3D%22url%28%23aluLid%29%22%20stroke%3D%22%23334155%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2298%22%20y%3D%2240%22%20width%3D%22324%22%20height%3D%22202%22%20rx%3D%2210%22%20fill%3D%22%23090D16%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22106%22%20y%3D%2248%22%20width%3D%22308%22%20height%3D%22184%22%20rx%3D%225%22%20fill%3D%22url%28%23scrGrad1%29%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22355%22%20cy%3D%2295%22%20r%3D%2256%22%20fill%3D%22%23F472B6%22%20fill-opacity%3D%220.38%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22r%22%20values%3D%2256%3B66%3B56%22%20dur%3D%226s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/circle%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22155%22%20cy%3D%22185%22%20r%3D%2264%22%20fill%3D%22%2338BDF8%22%20fill-opacity%3D%220.35%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22r%22%20values%3D%2264%3B54%3B64%22%20dur%3D%226s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/circle%3E%0A%20%20%20%20%3C%21--%20Live%20Oscilloscope%20Card%20--%3E%0A%20%20%20%20%3Crect%20x%3D%22120%22%20y%3D%2262%22%20width%3D%22132%22%20height%3D%2276%22%20rx%3D%228%22%20fill%3D%22%230F172A%22%20fill-opacity%3D%220.68%22%20stroke%3D%22%23FFFFFF%22%20stroke-opacity%3D%220.35%22/%3E%0A%20%20%20%20%3Cpolyline%20points%3D%22130%2C114%20150%2C114%20160%2C88%20172%2C124%20184%2C96%20196%2C110%20238%2C110%22%20stroke%3D%22%2334D399%22%20stroke-opacity%3D%220.28%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%20%20%3Cpolyline%20points%3D%22130%2C114%20150%2C114%20160%2C88%20172%2C124%20184%2C96%20196%2C110%20238%2C110%22%20stroke%3D%22%2334D399%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-dasharray%3D%2285%2045%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22stroke-dashoffset%22%20from%3D%22130%22%20to%3D%220%22%20dur%3D%221.8s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/polyline%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22238%22%20cy%3D%2275%22%20r%3D%223.5%22%20fill%3D%22%2334D399%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22opacity%22%20values%3D%221%3B0.2%3B1%22%20dur%3D%221s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/circle%3E%0A%20%20%20%20%3Crect%20x%3D%22130%22%20y%3D%2272%22%20width%3D%2254%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%2338BDF8%22/%3E%0A%20%20%20%20%3C%21--%20Live%20Telemetry%20Right%20Card%20--%3E%0A%20%20%20%20%3Crect%20x%3D%22264%22%20y%3D%2262%22%20width%3D%22136%22%20height%3D%22154%22%20rx%3D%228%22%20fill%3D%22%23FFFFFF%22%20fill-opacity%3D%220.18%22%20stroke%3D%22%23FFFFFF%22%20stroke-opacity%3D%220.35%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22276%22%20y%3D%2276%22%20width%3D%2284%22%20height%3D%228%22%20rx%3D%224%22%20fill%3D%22%23FFFFFF%22%20fill-opacity%3D%220.88%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22276%22%20y%3D%2294%22%20width%3D%22110%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22%23E0F2FE%22%20fill-opacity%3D%220.75%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22width%22%20values%3D%22110%3B78%3B110%22%20dur%3D%223.4s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/rect%3E%0A%20%20%20%20%3Crect%20x%3D%22276%22%20y%3D%22108%22%20width%3D%2296%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22%23E0F2FE%22%20fill-opacity%3D%220.75%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22width%22%20values%3D%2272%3B108%3B72%22%20dur%3D%224.1s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/rect%3E%0A%20%20%20%20%3Crect%20x%3D%22276%22%20y%3D%22132%22%20width%3D%22112%22%20height%3D%2268%22%20rx%3D%226%22%20fill%3D%22%230F172A%22%20fill-opacity%3D%220.5%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22332%22%20cy%3D%22166%22%20r%3D%2220%22%20stroke%3D%22%23FBBF24%22%20stroke-width%3D%225%22%20stroke-dasharray%3D%2284%2042%22%3E%0A%20%20%20%20%20%20%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22rotate%22%20from%3D%220%20332%20166%22%20to%3D%22360%20332%20166%22%20dur%3D%224s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/circle%3E%0A%20%20%20%20%3C%21--%20Webcam%20Notch%20--%3E%0A%20%20%20%20%3Crect%20x%3D%22242%22%20y%3D%2240%22%20width%3D%2236%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%23090D16%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22260%22%20cy%3D%2244%22%20r%3D%222.2%22%20fill%3D%22%2338BDF8%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22opacity%22%20values%3D%221%3B0.3%3B1%22%20dur%3D%221.5s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/circle%3E%0A%20%20%20%20%3C%21--%20Keyboard%20Deck%20--%3E%0A%20%20%20%20%3Cpolygon%20points%3D%2292%2C248%20428%2C248%20474%2C294%2046%2C294%22%20fill%3D%22url%28%23baseDeck%29%22%20stroke%3D%22%23475569%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22116%2C253%20404%2C253%20424%2C274%2096%2C274%22%20fill%3D%22%231E293B%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22112%22%20y1%3D%22258%22%20x2%3D%22408%22%20y2%3D%22258%22%20stroke%3D%22%2338BDF8%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%2212%203%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22stroke-opacity%22%20values%3D%220.35%3B0.85%3B0.35%22%20dur%3D%223s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/line%3E%0A%20%20%20%20%3Cline%20x1%3D%22107%22%20y1%3D%22263%22%20x2%3D%22413%22%20y2%3D%22263%22%20stroke%3D%22%2360A5FA%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%2214%203%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22102%22%20y1%3D%22268%22%20x2%3D%22418%22%20y2%3D%22268%22%20stroke%3D%22%23818CF8%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%2216%203%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22214%2C277%20306%2C277%20312%2C290%20208%2C290%22%20fill%3D%22%23E2E8F0%22%20stroke%3D%22%2394A3B8%22%20stroke-width%3D%221%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M46%20294h428v6c0%204-6%207-14%207H60c-8%200-14-3-14-7v-6z%22%20fill%3D%22%2364748B%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22232%22%20y%3D%22294%22%20width%3D%2256%22%20height%3D%223.5%22%20rx%3D%221.5%22%20fill%3D%22%2338BDF8%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E"),
+    radial-gradient(circle at 18% 20%, rgba(14, 165, 233, 0.42), transparent 48%),
+    radial-gradient(circle at 82% 80%, rgba(99, 102, 241, 0.38), transparent 50%),
+    linear-gradient(135deg, #0B192C 0%, #1E3A5F 50%, #1E1B4B 100%);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+  background-position: right 3% bottom 4%, 0 0, 0 0, 0 0;
+  background-size: min(480px, 42vw) auto, 100% 100%, 100% 100%, 100% 100%;
+  animation: realLaptopDrift 9s ease-in-out infinite alternate;
+}
+
+:root[data-theme="real-gaming-rgb"] {
+  --bg: #070913;
+  --surface: rgba(15, 20, 38, 0.88);
+  --surface-2: rgba(23, 30, 56, 0.90);
+  --fg: #F8FAFC;
+  --muted: #94A3B8;
+  --line: #2B365E;
+  --accent: #F43F5E;
+  --accent-hover: #FB7185;
+  --accent-fg: #FFFFFF;
+  --accent-soft: rgba(244, 63, 94, 0.20);
+  --danger: #FF8A80;
+  --focus: #22D3EE;
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 12px 34px rgba(0, 0, 0, 0.65);
+  --s-received-bg: #163859;   --s-received-fg: #7DD3FC;
+  --s-diagnosing-bg: #452711; --s-diagnosing-fg: #FDE68A;
+  --s-parts-bg: #3B1B54;      --s-parts-fg: #F5D0FE;
+  --s-ready-bg: #114232;      --s-ready-fg: #6EE7B7;
+  --s-delivered-bg: #252E42;  --s-delivered-fg: #CBD5E1;
+  --banner-c1: #E11D48;
+  --banner-c2: #7C3AED;
+  --banner-c3: #06B6D4;
+  --live-1: rgba(244, 63, 94, 0.26);
+  --live-2: rgba(6, 182, 212, 0.22);
+  --live-3: rgba(124, 58, 237, 0.20);
+  --live-4: rgba(244, 63, 94, 0.16);
+  --live-grid: rgba(34, 211, 238, 0.08);
+  --art-hue: 15deg;
+  color-scheme: dark;
+}
+:root[data-theme="real-gaming-rgb"] .app-live-bg {
+  background-color: #070913;
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22520%22%20height%3D%22360%22%20viewBox%3D%220%200%20520%20360%22%20fill%3D%22none%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22gChassis%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%231E293B%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%230F172A%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22gScreen%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F43F5E%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%237C3AED%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2306B6D4%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22rgbLive%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%220%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FF0055%22%3E%0A%20%20%20%20%20%20%20%20%3Canimate%20attributeName%3D%22stop-color%22%20values%3D%22%23FF0055%3B%2300FFAA%3B%2300AAFF%3B%23FFCC00%3B%23FF0055%22%20dur%3D%223s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%20%20%3C/stop%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%2300FFAA%22%3E%0A%20%20%20%20%20%20%20%20%3Canimate%20attributeName%3D%22stop-color%22%20values%3D%22%2300FFAA%3B%2300AAFF%3B%23FFCC00%3B%23FF0055%3B%2300FFAA%22%20dur%3D%223s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%20%20%3C/stop%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2300AAFF%22%3E%0A%20%20%20%20%20%20%20%20%3Canimate%20attributeName%3D%22stop-color%22%20values%3D%22%2300AAFF%3B%23FFCC00%3B%23FF0055%3B%2300FFAA%3B%2300AAFF%22%20dur%3D%223s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%20%20%3C/stop%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Cellipse%20cx%3D%22260%22%20cy%3D%22312%22%20rx%3D%22230%22%20ry%3D%2220%22%20fill%3D%22%23F43F5E%22%20fill-opacity%3D%220.28%22%3E%0A%20%20%20%20%3Canimate%20attributeName%3D%22fill%22%20values%3D%22%23F43F5E%3B%2306B6D4%3B%23A855F7%3B%23F43F5E%22%20dur%3D%224s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%3C/ellipse%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22translate%22%20values%3D%220%2C0%3B%200%2C-6%3B%200%2C0%22%20dur%3D%224.6s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22104%2C30%20416%2C30%20432%2C46%20432%2C246%2088%2C246%2088%2C46%22%20fill%3D%22url%28%23gChassis%29%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22100%22%20y%3D%2242%22%20width%3D%22320%22%20height%3D%22194%22%20rx%3D%224%22%20fill%3D%22url%28%23gScreen%29%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22100%2C236%20220%2C120%20320%2C190%20420%2C90%20420%2C236%22%20fill%3D%22%23090D16%22%20fill-opacity%3D%220.58%22/%3E%0A%20%20%20%20%3C%21--%20Rotating%20RTX%20Gauge%20--%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22175%22%20cy%3D%22112%22%20r%3D%2236%22%20fill%3D%22%23090D16%22%20fill-opacity%3D%220.76%22%20stroke%3D%22%2322D3EE%22%20stroke-width%3D%223%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22175%22%20cy%3D%22112%22%20r%3D%2226%22%20stroke%3D%22%23F43F5E%22%20stroke-width%3D%224%22%20stroke-dasharray%3D%22110%2050%22%3E%0A%20%20%20%20%20%20%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22rotate%22%20from%3D%220%20175%20112%22%20to%3D%22360%20175%20112%22%20dur%3D%222.5s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/circle%3E%0A%20%20%20%20%3Ctext%20x%3D%22175%22%20y%3D%22116%22%20text-anchor%3D%22middle%22%20fill%3D%22%23FFFFFF%22%20font-family%3D%22monospace%22%20font-size%3D%2211%22%20font-weight%3D%22bold%22%3ERTX%3C/text%3E%0A%20%20%20%20%3C%21--%20Live%20GPU%20Load%20Bars%20--%3E%0A%20%20%20%20%3Crect%20x%3D%22234%22%20y%3D%2274%22%20width%3D%22166%22%20height%3D%2276%22%20rx%3D%226%22%20fill%3D%22%23090D16%22%20fill-opacity%3D%220.76%22%20stroke%3D%22%23F43F5E%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22246%22%20y%3D%2288%22%20width%3D%2290%22%20height%3D%228%22%20rx%3D%224%22%20fill%3D%22%2322D3EE%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22width%22%20values%3D%2290%3B142%3B90%22%20dur%3D%222.6s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/rect%3E%0A%20%20%20%20%3Crect%20x%3D%22246%22%20y%3D%22106%22%20width%3D%22136%22%20height%3D%228%22%20rx%3D%224%22%20fill%3D%22%23F43F5E%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22width%22%20values%3D%22136%3B82%3B136%22%20dur%3D%223.1s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/rect%3E%0A%20%20%20%20%3Crect%20x%3D%22246%22%20y%3D%22124%22%20width%3D%22114%22%20height%3D%228%22%20rx%3D%224%22%20fill%3D%22%23FBBF24%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22width%22%20values%3D%22114%3B140%3B114%22%20dur%3D%222.2s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/rect%3E%0A%20%20%20%20%3C%21--%20RGB%20Keyboard%20%26%20Front%20Lightbar%20--%3E%0A%20%20%20%20%3Cpolygon%20points%3D%2288%2C246%20432%2C246%20482%2C298%2038%2C298%22%20fill%3D%22url%28%23gChassis%29%22%20stroke%3D%22%23475569%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22114%2C252%20406%2C252%20428%2C276%2092%2C276%22%20fill%3D%22%23050811%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22110%22%20y1%3D%22257%22%20x2%3D%22410%22%20y2%3D%22257%22%20stroke%3D%22url%28%23rgbLive%29%22%20stroke-width%3D%222.8%22%20stroke-dasharray%3D%2211%203%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22104%22%20y1%3D%22263%22%20x2%3D%22416%22%20y2%3D%22263%22%20stroke%3D%22url%28%23rgbLive%29%22%20stroke-width%3D%222.8%22%20stroke-dasharray%3D%2213%203%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%2298%22%20y1%3D%22269%22%20x2%3D%22422%22%20y2%3D%22269%22%20stroke%3D%22url%28%23rgbLive%29%22%20stroke-width%3D%222.8%22%20stroke-dasharray%3D%2215%203%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22212%2C279%20308%2C279%20314%2C292%20206%2C292%22%20fill%3D%22%230F172A%22%20stroke%3D%22%2322D3EE%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2238%22%20y%3D%22298%22%20width%3D%22444%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22url%28%23rgbLive%29%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E"),
+    radial-gradient(circle at 14% 18%, rgba(244, 63, 94, 0.26), transparent 46%),
+    radial-gradient(circle at 86% 80%, rgba(6, 182, 212, 0.24), transparent 48%),
+    linear-gradient(135deg, #060811 0%, #121629 50%, #091522 100%);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+  background-position: right 4% bottom 4%, 0 0, 0 0, 0 0;
+  background-size: min(540px, 46vw) auto, 100% 100%, 100% 100%, 100% 100%;
+  animation: realLaptopDrift 8s ease-in-out infinite alternate;
+}
+:root[data-theme="real-gaming-rgb"] .auth-screen {
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22520%22%20height%3D%22360%22%20viewBox%3D%220%200%20520%20360%22%20fill%3D%22none%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22gChassis%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%231E293B%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%230F172A%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22gScreen%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F43F5E%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%237C3AED%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2306B6D4%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22rgbLive%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%220%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FF0055%22%3E%0A%20%20%20%20%20%20%20%20%3Canimate%20attributeName%3D%22stop-color%22%20values%3D%22%23FF0055%3B%2300FFAA%3B%2300AAFF%3B%23FFCC00%3B%23FF0055%22%20dur%3D%223s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%20%20%3C/stop%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%2300FFAA%22%3E%0A%20%20%20%20%20%20%20%20%3Canimate%20attributeName%3D%22stop-color%22%20values%3D%22%2300FFAA%3B%2300AAFF%3B%23FFCC00%3B%23FF0055%3B%2300FFAA%22%20dur%3D%223s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%20%20%3C/stop%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2300AAFF%22%3E%0A%20%20%20%20%20%20%20%20%3Canimate%20attributeName%3D%22stop-color%22%20values%3D%22%2300AAFF%3B%23FFCC00%3B%23FF0055%3B%2300FFAA%3B%2300AAFF%22%20dur%3D%223s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%20%20%3C/stop%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Cellipse%20cx%3D%22260%22%20cy%3D%22312%22%20rx%3D%22230%22%20ry%3D%2220%22%20fill%3D%22%23F43F5E%22%20fill-opacity%3D%220.28%22%3E%0A%20%20%20%20%3Canimate%20attributeName%3D%22fill%22%20values%3D%22%23F43F5E%3B%2306B6D4%3B%23A855F7%3B%23F43F5E%22%20dur%3D%224s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%3C/ellipse%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22translate%22%20values%3D%220%2C0%3B%200%2C-6%3B%200%2C0%22%20dur%3D%224.6s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22104%2C30%20416%2C30%20432%2C46%20432%2C246%2088%2C246%2088%2C46%22%20fill%3D%22url%28%23gChassis%29%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22100%22%20y%3D%2242%22%20width%3D%22320%22%20height%3D%22194%22%20rx%3D%224%22%20fill%3D%22url%28%23gScreen%29%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22100%2C236%20220%2C120%20320%2C190%20420%2C90%20420%2C236%22%20fill%3D%22%23090D16%22%20fill-opacity%3D%220.58%22/%3E%0A%20%20%20%20%3C%21--%20Rotating%20RTX%20Gauge%20--%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22175%22%20cy%3D%22112%22%20r%3D%2236%22%20fill%3D%22%23090D16%22%20fill-opacity%3D%220.76%22%20stroke%3D%22%2322D3EE%22%20stroke-width%3D%223%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22175%22%20cy%3D%22112%22%20r%3D%2226%22%20stroke%3D%22%23F43F5E%22%20stroke-width%3D%224%22%20stroke-dasharray%3D%22110%2050%22%3E%0A%20%20%20%20%20%20%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22rotate%22%20from%3D%220%20175%20112%22%20to%3D%22360%20175%20112%22%20dur%3D%222.5s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/circle%3E%0A%20%20%20%20%3Ctext%20x%3D%22175%22%20y%3D%22116%22%20text-anchor%3D%22middle%22%20fill%3D%22%23FFFFFF%22%20font-family%3D%22monospace%22%20font-size%3D%2211%22%20font-weight%3D%22bold%22%3ERTX%3C/text%3E%0A%20%20%20%20%3C%21--%20Live%20GPU%20Load%20Bars%20--%3E%0A%20%20%20%20%3Crect%20x%3D%22234%22%20y%3D%2274%22%20width%3D%22166%22%20height%3D%2276%22%20rx%3D%226%22%20fill%3D%22%23090D16%22%20fill-opacity%3D%220.76%22%20stroke%3D%22%23F43F5E%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22246%22%20y%3D%2288%22%20width%3D%2290%22%20height%3D%228%22%20rx%3D%224%22%20fill%3D%22%2322D3EE%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22width%22%20values%3D%2290%3B142%3B90%22%20dur%3D%222.6s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/rect%3E%0A%20%20%20%20%3Crect%20x%3D%22246%22%20y%3D%22106%22%20width%3D%22136%22%20height%3D%228%22%20rx%3D%224%22%20fill%3D%22%23F43F5E%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22width%22%20values%3D%22136%3B82%3B136%22%20dur%3D%223.1s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/rect%3E%0A%20%20%20%20%3Crect%20x%3D%22246%22%20y%3D%22124%22%20width%3D%22114%22%20height%3D%228%22%20rx%3D%224%22%20fill%3D%22%23FBBF24%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22width%22%20values%3D%22114%3B140%3B114%22%20dur%3D%222.2s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/rect%3E%0A%20%20%20%20%3C%21--%20RGB%20Keyboard%20%26%20Front%20Lightbar%20--%3E%0A%20%20%20%20%3Cpolygon%20points%3D%2288%2C246%20432%2C246%20482%2C298%2038%2C298%22%20fill%3D%22url%28%23gChassis%29%22%20stroke%3D%22%23475569%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22114%2C252%20406%2C252%20428%2C276%2092%2C276%22%20fill%3D%22%23050811%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22110%22%20y1%3D%22257%22%20x2%3D%22410%22%20y2%3D%22257%22%20stroke%3D%22url%28%23rgbLive%29%22%20stroke-width%3D%222.8%22%20stroke-dasharray%3D%2211%203%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22104%22%20y1%3D%22263%22%20x2%3D%22416%22%20y2%3D%22263%22%20stroke%3D%22url%28%23rgbLive%29%22%20stroke-width%3D%222.8%22%20stroke-dasharray%3D%2213%203%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%2298%22%20y1%3D%22269%22%20x2%3D%22422%22%20y2%3D%22269%22%20stroke%3D%22url%28%23rgbLive%29%22%20stroke-width%3D%222.8%22%20stroke-dasharray%3D%2215%203%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22212%2C279%20308%2C279%20314%2C292%20206%2C292%22%20fill%3D%22%230F172A%22%20stroke%3D%22%2322D3EE%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2238%22%20y%3D%22298%22%20width%3D%22444%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22url%28%23rgbLive%29%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E"),
+    radial-gradient(circle at 18% 20%, rgba(244, 63, 94, 0.34), transparent 48%),
+    radial-gradient(circle at 82% 80%, rgba(6, 182, 212, 0.30), transparent 50%),
+    linear-gradient(135deg, #05070F 0%, #14182E 50%, #0A1929 100%);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+  background-position: right 3% bottom 4%, 0 0, 0 0, 0 0;
+  background-size: min(480px, 42vw) auto, 100% 100%, 100% 100%, 100% 100%;
+  animation: realLaptopDrift 8s ease-in-out infinite alternate;
+}
+
+:root[data-theme="real-open-board"] {
+  --bg: #071410;
+  --surface: rgba(13, 32, 26, 0.88);
+  --surface-2: rgba(20, 46, 38, 0.90);
+  --fg: #ECFDF5;
+  --muted: #86EFAC;
+  --line: #1E4D3E;
+  --accent: #10B981;
+  --accent-hover: #34D399;
+  --accent-fg: #041F16;
+  --accent-soft: rgba(16, 185, 129, 0.20);
+  --danger: #FF8A80;
+  --focus: #34D399;
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 12px 34px rgba(0, 0, 0, 0.65);
+  --s-received-bg: #133B4A;   --s-received-fg: #A5F3FC;
+  --s-diagnosing-bg: #453211; --s-diagnosing-fg: #FDE68A;
+  --s-parts-bg: #32244D;      --s-parts-fg: #DDD6FE;
+  --s-ready-bg: #14432C;      --s-ready-fg: #A7F3D0;
+  --s-delivered-bg: #1F352E;  --s-delivered-fg: #B8CBC2;
+  --banner-c1: #059669;
+  --banner-c2: #D97706;
+  --banner-c3: #041611;
+  --live-1: rgba(16, 185, 129, 0.24);
+  --live-2: rgba(234, 88, 12, 0.18);
+  --live-3: rgba(250, 204, 21, 0.14);
+  --live-4: rgba(20, 184, 166, 0.16);
+  --live-grid: rgba(52, 211, 153, 0.08);
+  --art-hue: -35deg;
+  color-scheme: dark;
+}
+:root[data-theme="real-open-board"] .app-live-bg {
+  background-color: #071410;
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22520%22%20height%3D%22360%22%20viewBox%3D%220%200%20520%20360%22%20fill%3D%22none%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22pcbGreen%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23065F46%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%23047857%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23022C22%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22copperPipe%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%220%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23EA580C%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%23FDBA74%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23C2410C%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22goldCap%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FDE047%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23CA8A04%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20x%3D%2254%22%20y%3D%2228%22%20width%3D%22412%22%20height%3D%22304%22%20rx%3D%2218%22%20fill%3D%22%231E293B%22%20stroke%3D%22%2364748B%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%3Crect%20x%3D%2272%22%20y%3D%2246%22%20width%3D%22376%22%20height%3D%22196%22%20rx%3D%2210%22%20fill%3D%22url%28%23pcbGreen%29%22%20stroke%3D%22%2334D399%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3C%21--%20Live%20Gold%20Circuit%20Data%20Pulses%20--%3E%0A%20%20%3Cg%20stroke%3D%22%23FBBF24%22%20stroke-opacity%3D%220.35%22%20stroke-width%3D%221.8%22%20fill%3D%22none%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M90%2076h70l20%2020h60%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M90%2092h58l20%2020h52%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M430%20180h-68l-24-24h-54%22/%3E%0A%20%20%3C/g%3E%0A%20%20%3Cpath%20d%3D%22M90%2076h70l20%2020h60%22%20stroke%3D%22%23FDE047%22%20stroke-width%3D%222.6%22%20stroke-dasharray%3D%2222%20140%22%20fill%3D%22none%22%3E%0A%20%20%20%20%3Canimate%20attributeName%3D%22stroke-dashoffset%22%20from%3D%22162%22%20to%3D%220%22%20dur%3D%222.2s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%3C/path%3E%0A%20%20%3Cpath%20d%3D%22M430%20180h-68l-24-24h-54%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%222.6%22%20stroke-dasharray%3D%2222%20140%22%20fill%3D%22none%22%3E%0A%20%20%20%20%3Canimate%20attributeName%3D%22stroke-dashoffset%22%20from%3D%22162%22%20to%3D%220%22%20dur%3D%222.6s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%3C/path%3E%0A%20%20%3C%21--%20Left%20Cooling%20Fan%20with%20Spinning%20Blades%20--%3E%0A%20%20%3Ccircle%20cx%3D%22132%22%20cy%3D%22102%22%20r%3D%2236%22%20fill%3D%22%230F172A%22%20stroke%3D%22%2394A3B8%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%3Cg%20stroke%3D%22%2364748B%22%20stroke-width%3D%222.2%22%3E%0A%20%20%20%20%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22rotate%22%20from%3D%220%20132%20102%22%20to%3D%22360%20132%20102%22%20dur%3D%221.4s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22132%22%20y1%3D%2270%22%20x2%3D%22132%22%20y2%3D%22134%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22100%22%20y1%3D%22102%22%20x2%3D%22164%22%20y2%3D%22102%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22109%22%20y1%3D%2279%22%20x2%3D%22155%22%20y2%3D%22125%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22155%22%20y1%3D%2279%22%20x2%3D%22109%22%20y2%3D%22125%22/%3E%0A%20%20%3C/g%3E%0A%20%20%3Ccircle%20cx%3D%22132%22%20cy%3D%22102%22%20r%3D%2212%22%20fill%3D%22%23334155%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3C%21--%20Right%20Cooling%20Fan%20with%20Spinning%20Blades%20--%3E%0A%20%20%3Ccircle%20cx%3D%22388%22%20cy%3D%22102%22%20r%3D%2236%22%20fill%3D%22%230F172A%22%20stroke%3D%22%2394A3B8%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%3Cg%20stroke%3D%22%2364748B%22%20stroke-width%3D%222.2%22%3E%0A%20%20%20%20%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22rotate%22%20from%3D%22360%20388%20102%22%20to%3D%220%20388%20102%22%20dur%3D%221.4s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22388%22%20y1%3D%2270%22%20x2%3D%22388%22%20y2%3D%22134%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22356%22%20y1%3D%22102%22%20x2%3D%22420%22%20y2%3D%22102%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22365%22%20y1%3D%2279%22%20x2%3D%22411%22%20y2%3D%22125%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22411%22%20y1%3D%2279%22%20x2%3D%22365%22%20y2%3D%22125%22/%3E%0A%20%20%3C/g%3E%0A%20%20%3Ccircle%20cx%3D%22388%22%20cy%3D%22102%22%20r%3D%2212%22%20fill%3D%22%23334155%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3C%21--%20Copper%20Heatpipes%20--%3E%0A%20%20%3Cpath%20d%3D%22M132%20102%20C180%20128%2C%20340%20128%2C%20388%20102%22%20stroke%3D%22url%28%23copperPipe%29%22%20stroke-width%3D%2211%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M148%20118%20C195%20144%2C%20325%20144%2C%20372%20118%22%20stroke%3D%22url%28%23copperPipe%29%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3C%21--%20Pulsing%20CPU%20%26%20GPU%20Dies%20--%3E%0A%20%20%3Crect%20x%3D%22206%22%20y%3D%22106%22%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%224%22%20fill%3D%22%230F172A%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%222%22/%3E%0A%20%20%3Crect%20x%3D%22215%22%20y%3D%22115%22%20width%3D%2226%22%20height%3D%2226%22%20rx%3D%222%22%20fill%3D%22%2338BDF8%22%3E%0A%20%20%20%20%3Canimate%20attributeName%3D%22fill-opacity%22%20values%3D%220.45%3B0.95%3B0.45%22%20dur%3D%221.8s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%3C/rect%3E%0A%20%20%3Crect%20x%3D%22274%22%20y%3D%22106%22%20width%3D%2248%22%20height%3D%2244%22%20rx%3D%224%22%20fill%3D%22%230F172A%22%20stroke%3D%22%23F43F5E%22%20stroke-width%3D%222%22/%3E%0A%20%20%3Crect%20x%3D%22283%22%20y%3D%22115%22%20width%3D%2230%22%20height%3D%2226%22%20rx%3D%222%22%20fill%3D%22%23F43F5E%22%3E%0A%20%20%20%20%3Canimate%20attributeName%3D%22fill-opacity%22%20values%3D%220.95%3B0.45%3B0.95%22%20dur%3D%221.8s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%3C/rect%3E%0A%20%20%3C%21--%20DDR%20RAM%20Slots%20--%3E%0A%20%20%3Crect%20x%3D%22186%22%20y%3D%22168%22%20width%3D%22148%22%20height%3D%2222%22%20rx%3D%223%22%20fill%3D%22%23022C22%22%20stroke%3D%22%23A7F3D0%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3Crect%20x%3D%22192%22%20y%3D%22172%22%20width%3D%22136%22%20height%3D%2214%22%20rx%3D%222%22%20fill%3D%22%23064E3B%22/%3E%0A%20%20%3Crect%20x%3D%22186%22%20y%3D%22196%22%20width%3D%22148%22%20height%3D%2222%22%20rx%3D%223%22%20fill%3D%22%23022C22%22%20stroke%3D%22%23A7F3D0%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3C%21--%20Capacitors%20%26%20Inductors%20--%3E%0A%20%20%3Ccircle%20cx%3D%22174%22%20cy%3D%22122%22%20r%3D%227%22%20fill%3D%22url%28%23goldCap%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22174%22%20cy%3D%22142%22%20r%3D%227%22%20fill%3D%22url%28%23goldCap%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22346%22%20cy%3D%22122%22%20r%3D%227%22%20fill%3D%22url%28%23goldCap%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22346%22%20cy%3D%22142%22%20r%3D%227%22%20fill%3D%22url%28%23goldCap%29%22/%3E%0A%20%20%3Crect%20x%3D%2292%22%20y%3D%22164%22%20width%3D%2222%22%20height%3D%2222%22%20rx%3D%223%22%20fill%3D%22%23334155%22%20stroke%3D%22%23CBD5E1%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3Ctext%20x%3D%22103%22%20y%3D%22178%22%20text-anchor%3D%22middle%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22monospace%22%20font-size%3D%228%22%20font-weight%3D%22bold%22%3ER47%3C/text%3E%0A%20%20%3Crect%20x%3D%22122%22%20y%3D%22164%22%20width%3D%2222%22%20height%3D%2222%22%20rx%3D%223%22%20fill%3D%22%23334155%22%20stroke%3D%22%23CBD5E1%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3Ctext%20x%3D%22133%22%20y%3D%22178%22%20text-anchor%3D%22middle%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22monospace%22%20font-size%3D%228%22%20font-weight%3D%22bold%22%3E1R0%3C/text%3E%0A%20%20%3C%21--%20Li-Ion%20Battery%20Pack%20with%20Live%20Charging%20Glow%20--%3E%0A%20%20%3Crect%20x%3D%2278%22%20y%3D%22252%22%20width%3D%22364%22%20height%3D%2266%22%20rx%3D%228%22%20fill%3D%22%230F172A%22%20stroke%3D%22%23475569%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3Crect%20x%3D%2292%22%20y%3D%22262%22%20width%3D%22106%22%20height%3D%2246%22%20rx%3D%224%22%20fill%3D%22%231E293B%22/%3E%0A%20%20%3Crect%20x%3D%22207%22%20y%3D%22262%22%20width%3D%22106%22%20height%3D%2246%22%20rx%3D%224%22%20fill%3D%22%231E293B%22/%3E%0A%20%20%3Crect%20x%3D%22322%22%20y%3D%22262%22%20width%3D%22106%22%20height%3D%2246%22%20rx%3D%224%22%20fill%3D%22%231E293B%22/%3E%0A%20%20%3Crect%20x%3D%2294%22%20y%3D%22264%22%20width%3D%22102%22%20height%3D%2242%22%20rx%3D%223%22%20fill%3D%22%2310B981%22%20fill-opacity%3D%220.22%22%3E%0A%20%20%20%20%3Canimate%20attributeName%3D%22fill-opacity%22%20values%3D%220.12%3B0.38%3B0.12%22%20dur%3D%222.4s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%3C/rect%3E%0A%20%20%3Ctext%20x%3D%22260%22%20y%3D%22289%22%20text-anchor%3D%22middle%22%20fill%3D%22%2338BDF8%22%20font-family%3D%22monospace%22%20font-size%3D%2211%22%20font-weight%3D%22bold%22%3E76Wh%20LI-POLYMER%20%C2%B7%20CHARGING%3C/text%3E%0A%3C/svg%3E"),
+    radial-gradient(circle at 14% 18%, rgba(16, 185, 129, 0.26), transparent 46%),
+    radial-gradient(circle at 86% 80%, rgba(234, 88, 12, 0.20), transparent 48%),
+    linear-gradient(135deg, #06120E 0%, #0D261F 50%, #171B16 100%);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+  background-position: right 4% bottom 4%, 0 0, 0 0, 0 0;
+  background-size: min(540px, 46vw) auto, 100% 100%, 100% 100%, 100% 100%;
+  animation: realLaptopDrift 10s ease-in-out infinite alternate;
+}
+:root[data-theme="real-open-board"] .auth-screen {
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22520%22%20height%3D%22360%22%20viewBox%3D%220%200%20520%20360%22%20fill%3D%22none%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22pcbGreen%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23065F46%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%23047857%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23022C22%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22copperPipe%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%220%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23EA580C%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%23FDBA74%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23C2410C%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22goldCap%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FDE047%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23CA8A04%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20x%3D%2254%22%20y%3D%2228%22%20width%3D%22412%22%20height%3D%22304%22%20rx%3D%2218%22%20fill%3D%22%231E293B%22%20stroke%3D%22%2364748B%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%3Crect%20x%3D%2272%22%20y%3D%2246%22%20width%3D%22376%22%20height%3D%22196%22%20rx%3D%2210%22%20fill%3D%22url%28%23pcbGreen%29%22%20stroke%3D%22%2334D399%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3C%21--%20Live%20Gold%20Circuit%20Data%20Pulses%20--%3E%0A%20%20%3Cg%20stroke%3D%22%23FBBF24%22%20stroke-opacity%3D%220.35%22%20stroke-width%3D%221.8%22%20fill%3D%22none%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M90%2076h70l20%2020h60%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M90%2092h58l20%2020h52%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M430%20180h-68l-24-24h-54%22/%3E%0A%20%20%3C/g%3E%0A%20%20%3Cpath%20d%3D%22M90%2076h70l20%2020h60%22%20stroke%3D%22%23FDE047%22%20stroke-width%3D%222.6%22%20stroke-dasharray%3D%2222%20140%22%20fill%3D%22none%22%3E%0A%20%20%20%20%3Canimate%20attributeName%3D%22stroke-dashoffset%22%20from%3D%22162%22%20to%3D%220%22%20dur%3D%222.2s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%3C/path%3E%0A%20%20%3Cpath%20d%3D%22M430%20180h-68l-24-24h-54%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%222.6%22%20stroke-dasharray%3D%2222%20140%22%20fill%3D%22none%22%3E%0A%20%20%20%20%3Canimate%20attributeName%3D%22stroke-dashoffset%22%20from%3D%22162%22%20to%3D%220%22%20dur%3D%222.6s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%3C/path%3E%0A%20%20%3C%21--%20Left%20Cooling%20Fan%20with%20Spinning%20Blades%20--%3E%0A%20%20%3Ccircle%20cx%3D%22132%22%20cy%3D%22102%22%20r%3D%2236%22%20fill%3D%22%230F172A%22%20stroke%3D%22%2394A3B8%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%3Cg%20stroke%3D%22%2364748B%22%20stroke-width%3D%222.2%22%3E%0A%20%20%20%20%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22rotate%22%20from%3D%220%20132%20102%22%20to%3D%22360%20132%20102%22%20dur%3D%221.4s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22132%22%20y1%3D%2270%22%20x2%3D%22132%22%20y2%3D%22134%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22100%22%20y1%3D%22102%22%20x2%3D%22164%22%20y2%3D%22102%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22109%22%20y1%3D%2279%22%20x2%3D%22155%22%20y2%3D%22125%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22155%22%20y1%3D%2279%22%20x2%3D%22109%22%20y2%3D%22125%22/%3E%0A%20%20%3C/g%3E%0A%20%20%3Ccircle%20cx%3D%22132%22%20cy%3D%22102%22%20r%3D%2212%22%20fill%3D%22%23334155%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3C%21--%20Right%20Cooling%20Fan%20with%20Spinning%20Blades%20--%3E%0A%20%20%3Ccircle%20cx%3D%22388%22%20cy%3D%22102%22%20r%3D%2236%22%20fill%3D%22%230F172A%22%20stroke%3D%22%2394A3B8%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%3Cg%20stroke%3D%22%2364748B%22%20stroke-width%3D%222.2%22%3E%0A%20%20%20%20%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22rotate%22%20from%3D%22360%20388%20102%22%20to%3D%220%20388%20102%22%20dur%3D%221.4s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22388%22%20y1%3D%2270%22%20x2%3D%22388%22%20y2%3D%22134%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22356%22%20y1%3D%22102%22%20x2%3D%22420%22%20y2%3D%22102%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22365%22%20y1%3D%2279%22%20x2%3D%22411%22%20y2%3D%22125%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22411%22%20y1%3D%2279%22%20x2%3D%22365%22%20y2%3D%22125%22/%3E%0A%20%20%3C/g%3E%0A%20%20%3Ccircle%20cx%3D%22388%22%20cy%3D%22102%22%20r%3D%2212%22%20fill%3D%22%23334155%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3C%21--%20Copper%20Heatpipes%20--%3E%0A%20%20%3Cpath%20d%3D%22M132%20102%20C180%20128%2C%20340%20128%2C%20388%20102%22%20stroke%3D%22url%28%23copperPipe%29%22%20stroke-width%3D%2211%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M148%20118%20C195%20144%2C%20325%20144%2C%20372%20118%22%20stroke%3D%22url%28%23copperPipe%29%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3C%21--%20Pulsing%20CPU%20%26%20GPU%20Dies%20--%3E%0A%20%20%3Crect%20x%3D%22206%22%20y%3D%22106%22%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%224%22%20fill%3D%22%230F172A%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%222%22/%3E%0A%20%20%3Crect%20x%3D%22215%22%20y%3D%22115%22%20width%3D%2226%22%20height%3D%2226%22%20rx%3D%222%22%20fill%3D%22%2338BDF8%22%3E%0A%20%20%20%20%3Canimate%20attributeName%3D%22fill-opacity%22%20values%3D%220.45%3B0.95%3B0.45%22%20dur%3D%221.8s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%3C/rect%3E%0A%20%20%3Crect%20x%3D%22274%22%20y%3D%22106%22%20width%3D%2248%22%20height%3D%2244%22%20rx%3D%224%22%20fill%3D%22%230F172A%22%20stroke%3D%22%23F43F5E%22%20stroke-width%3D%222%22/%3E%0A%20%20%3Crect%20x%3D%22283%22%20y%3D%22115%22%20width%3D%2230%22%20height%3D%2226%22%20rx%3D%222%22%20fill%3D%22%23F43F5E%22%3E%0A%20%20%20%20%3Canimate%20attributeName%3D%22fill-opacity%22%20values%3D%220.95%3B0.45%3B0.95%22%20dur%3D%221.8s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%3C/rect%3E%0A%20%20%3C%21--%20DDR%20RAM%20Slots%20--%3E%0A%20%20%3Crect%20x%3D%22186%22%20y%3D%22168%22%20width%3D%22148%22%20height%3D%2222%22%20rx%3D%223%22%20fill%3D%22%23022C22%22%20stroke%3D%22%23A7F3D0%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3Crect%20x%3D%22192%22%20y%3D%22172%22%20width%3D%22136%22%20height%3D%2214%22%20rx%3D%222%22%20fill%3D%22%23064E3B%22/%3E%0A%20%20%3Crect%20x%3D%22186%22%20y%3D%22196%22%20width%3D%22148%22%20height%3D%2222%22%20rx%3D%223%22%20fill%3D%22%23022C22%22%20stroke%3D%22%23A7F3D0%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3C%21--%20Capacitors%20%26%20Inductors%20--%3E%0A%20%20%3Ccircle%20cx%3D%22174%22%20cy%3D%22122%22%20r%3D%227%22%20fill%3D%22url%28%23goldCap%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22174%22%20cy%3D%22142%22%20r%3D%227%22%20fill%3D%22url%28%23goldCap%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22346%22%20cy%3D%22122%22%20r%3D%227%22%20fill%3D%22url%28%23goldCap%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22346%22%20cy%3D%22142%22%20r%3D%227%22%20fill%3D%22url%28%23goldCap%29%22/%3E%0A%20%20%3Crect%20x%3D%2292%22%20y%3D%22164%22%20width%3D%2222%22%20height%3D%2222%22%20rx%3D%223%22%20fill%3D%22%23334155%22%20stroke%3D%22%23CBD5E1%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3Ctext%20x%3D%22103%22%20y%3D%22178%22%20text-anchor%3D%22middle%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22monospace%22%20font-size%3D%228%22%20font-weight%3D%22bold%22%3ER47%3C/text%3E%0A%20%20%3Crect%20x%3D%22122%22%20y%3D%22164%22%20width%3D%2222%22%20height%3D%2222%22%20rx%3D%223%22%20fill%3D%22%23334155%22%20stroke%3D%22%23CBD5E1%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3Ctext%20x%3D%22133%22%20y%3D%22178%22%20text-anchor%3D%22middle%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22monospace%22%20font-size%3D%228%22%20font-weight%3D%22bold%22%3E1R0%3C/text%3E%0A%20%20%3C%21--%20Li-Ion%20Battery%20Pack%20with%20Live%20Charging%20Glow%20--%3E%0A%20%20%3Crect%20x%3D%2278%22%20y%3D%22252%22%20width%3D%22364%22%20height%3D%2266%22%20rx%3D%228%22%20fill%3D%22%230F172A%22%20stroke%3D%22%23475569%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3Crect%20x%3D%2292%22%20y%3D%22262%22%20width%3D%22106%22%20height%3D%2246%22%20rx%3D%224%22%20fill%3D%22%231E293B%22/%3E%0A%20%20%3Crect%20x%3D%22207%22%20y%3D%22262%22%20width%3D%22106%22%20height%3D%2246%22%20rx%3D%224%22%20fill%3D%22%231E293B%22/%3E%0A%20%20%3Crect%20x%3D%22322%22%20y%3D%22262%22%20width%3D%22106%22%20height%3D%2246%22%20rx%3D%224%22%20fill%3D%22%231E293B%22/%3E%0A%20%20%3Crect%20x%3D%2294%22%20y%3D%22264%22%20width%3D%22102%22%20height%3D%2242%22%20rx%3D%223%22%20fill%3D%22%2310B981%22%20fill-opacity%3D%220.22%22%3E%0A%20%20%20%20%3Canimate%20attributeName%3D%22fill-opacity%22%20values%3D%220.12%3B0.38%3B0.12%22%20dur%3D%222.4s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%3C/rect%3E%0A%20%20%3Ctext%20x%3D%22260%22%20y%3D%22289%22%20text-anchor%3D%22middle%22%20fill%3D%22%2338BDF8%22%20font-family%3D%22monospace%22%20font-size%3D%2211%22%20font-weight%3D%22bold%22%3E76Wh%20LI-POLYMER%20%C2%B7%20CHARGING%3C/text%3E%0A%3C/svg%3E"),
+    radial-gradient(circle at 18% 20%, rgba(16, 185, 129, 0.32), transparent 48%),
+    radial-gradient(circle at 82% 80%, rgba(234, 88, 12, 0.24), transparent 50%),
+    linear-gradient(135deg, #05110D 0%, #0C241D 50%, #161A15 100%);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+  background-position: right 3% bottom 4%, 0 0, 0 0, 0 0;
+  background-size: min(480px, 42vw) auto, 100% 100%, 100% 100%, 100% 100%;
+  animation: realLaptopDrift 10s ease-in-out infinite alternate;
+}
+
+:root[data-theme="real-creator-gold"] {
+  --bg: #FDF4EA;
+  --surface: rgba(255, 255, 255, 0.88);
+  --surface-2: rgba(254, 248, 240, 0.92);
+  --fg: #2A160C;
+  --muted: #7C533E;
+  --line: #EBD5C3;
+  --accent: #EA580C;
+  --accent-hover: #C2410C;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #FFEDD5;
+  --danger: #B91C1C;
+  --focus: #EA580C;
+  --banner-c1: #F97316;
+  --banner-c2: #E11D48;
+  --banner-c3: #4C1D95;
+  --live-1: rgba(249, 115, 22, 0.24);
+  --live-2: rgba(225, 29, 72, 0.18);
+  --live-3: rgba(250, 204, 21, 0.20);
+  --live-4: rgba(124, 58, 237, 0.14);
+  --live-grid: rgba(234, 88, 12, 0.06);
+  --art-hue: -170deg;
+  color-scheme: light;
+}
+:root[data-theme="real-creator-gold"] .app-live-bg {
+  background-color: #FDF4EA;
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22520%22%20height%3D%22360%22%20viewBox%3D%220%200%20520%20360%22%20fill%3D%22none%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22roseGold%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FDE68A%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%23F59E0B%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23B45309%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22oledSunset%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F97316%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22%23E11D48%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%234C1D95%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Cellipse%20cx%3D%22260%22%20cy%3D%22306%22%20rx%3D%22220%22%20ry%3D%2220%22%20fill%3D%22%237C2D12%22%20fill-opacity%3D%220.25%22/%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22translate%22%20values%3D%220%2C0%3B%200%2C-6%3B%200%2C0%22%20dur%3D%225.2s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2292%22%20y%3D%2234%22%20width%3D%22336%22%20height%3D%22214%22%20rx%3D%2214%22%20fill%3D%22url%28%23roseGold%29%22%20stroke%3D%22%2392400E%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2298%22%20y%3D%2240%22%20width%3D%22324%22%20height%3D%22202%22%20rx%3D%2210%22%20fill%3D%22%2318100C%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22106%22%20y%3D%2248%22%20width%3D%22308%22%20height%3D%22184%22%20rx%3D%225%22%20fill%3D%22url%28%23oledSunset%29%22/%3E%0A%20%20%20%20%3C%21--%20Pulsing%20Sun%20Halo%20--%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22290%22%20cy%3D%22116%22%20r%3D%2246%22%20fill%3D%22%23FDE047%22%20fill-opacity%3D%220.28%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22r%22%20values%3D%2242%3B54%3B42%22%20dur%3D%224s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/circle%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22290%22%20cy%3D%22116%22%20r%3D%2236%22%20fill%3D%22%23FDE047%22%20fill-opacity%3D%220.9%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22106%2C232%20195%2C134%20276%2C204%20342%2C146%20414%2C232%22%20fill%3D%22%232E1065%22%20fill-opacity%3D%220.72%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22106%2C232%20165%2C176%20238%2C232%22%20fill%3D%22%231E1B4B%22%20fill-opacity%3D%220.85%22/%3E%0A%20%20%20%20%3C%21--%20Rotating%20Creator%20Color%20Wheel%20--%3E%0A%20%20%20%20%3Crect%20x%3D%22122%22%20y%3D%2264%22%20width%3D%2296%22%20height%3D%2258%22%20rx%3D%227%22%20fill%3D%22%230F172A%22%20fill-opacity%3D%220.62%22%20stroke%3D%22%23FDE68A%22%20stroke-opacity%3D%220.45%22/%3E%0A%20%20%20%20%3Cg%3E%0A%20%20%20%20%20%20%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22rotate%22%20from%3D%220%20152%2093%22%20to%3D%22360%20152%2093%22%20dur%3D%225s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22152%22%20cy%3D%2293%22%20r%3D%2216%22%20stroke%3D%22%23FB923C%22%20stroke-width%3D%225%22%20stroke-dasharray%3D%2235%2065%22/%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22152%22%20cy%3D%2293%22%20r%3D%2216%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%225%22%20stroke-dasharray%3D%2235%2065%22%20stroke-dashoffset%3D%22-35%22/%3E%0A%20%20%20%20%3C/g%3E%0A%20%20%20%20%3Crect%20x%3D%22176%22%20y%3D%2282%22%20width%3D%2230%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22%23FDE68A%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22176%22%20y%3D%2296%22%20width%3D%2224%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22%23FFFFFF%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22width%22%20values%3D%2218%3B32%3B18%22%20dur%3D%223s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/rect%3E%0A%20%20%20%20%3C%21--%20Keyboard%20Deck%20--%3E%0A%20%20%20%20%3Cpolygon%20points%3D%2292%2C248%20428%2C248%20474%2C294%2046%2C294%22%20fill%3D%22url%28%23roseGold%29%22%20stroke%3D%22%2392400E%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22116%2C253%20404%2C253%20424%2C274%2096%2C274%22%20fill%3D%22%23291D16%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22112%22%20y1%3D%22258%22%20x2%3D%22408%22%20y2%3D%22258%22%20stroke%3D%22%23FDE68A%22%20stroke-opacity%3D%220.6%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%2212%203%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22stroke-opacity%22%20values%3D%220.35%3B0.9%3B0.35%22%20dur%3D%222.8s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/line%3E%0A%20%20%20%20%3Cline%20x1%3D%22107%22%20y1%3D%22263%22%20x2%3D%22413%22%20y2%3D%22263%22%20stroke%3D%22%23FDE68A%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%2214%203%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22102%22%20y1%3D%22268%22%20x2%3D%22418%22%20y2%3D%22268%22%20stroke%3D%22%23FDE68A%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%2216%203%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22214%2C277%20306%2C277%20312%2C290%20208%2C290%22%20fill%3D%22%23FEF3C7%22%20fill-opacity%3D%220.65%22%20stroke%3D%22%23B45309%22%20stroke-width%3D%221%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M46%20294h428v6c0%204-6%207-14%207H60c-8%200-14-3-14-7v-6z%22%20fill%3D%22%23B45309%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E"),
+    radial-gradient(circle at 14% 18%, rgba(249, 115, 22, 0.24), transparent 46%),
+    radial-gradient(circle at 86% 80%, rgba(225, 29, 72, 0.20), transparent 48%),
+    linear-gradient(135deg, #FDECE0 0%, #FFF7ED 50%, #FCE7F3 100%);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+  background-position: right 4% bottom 4%, 0 0, 0 0, 0 0;
+  background-size: min(540px, 46vw) auto, 100% 100%, 100% 100%, 100% 100%;
+  animation: realLaptopDrift 9.5s ease-in-out infinite alternate;
+}
+:root[data-theme="real-creator-gold"] .auth-screen {
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22520%22%20height%3D%22360%22%20viewBox%3D%220%200%20520%20360%22%20fill%3D%22none%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22roseGold%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FDE68A%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%23F59E0B%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23B45309%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22oledSunset%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F97316%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22%23E11D48%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%234C1D95%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Cellipse%20cx%3D%22260%22%20cy%3D%22306%22%20rx%3D%22220%22%20ry%3D%2220%22%20fill%3D%22%237C2D12%22%20fill-opacity%3D%220.25%22/%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22translate%22%20values%3D%220%2C0%3B%200%2C-6%3B%200%2C0%22%20dur%3D%225.2s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2292%22%20y%3D%2234%22%20width%3D%22336%22%20height%3D%22214%22%20rx%3D%2214%22%20fill%3D%22url%28%23roseGold%29%22%20stroke%3D%22%2392400E%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2298%22%20y%3D%2240%22%20width%3D%22324%22%20height%3D%22202%22%20rx%3D%2210%22%20fill%3D%22%2318100C%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22106%22%20y%3D%2248%22%20width%3D%22308%22%20height%3D%22184%22%20rx%3D%225%22%20fill%3D%22url%28%23oledSunset%29%22/%3E%0A%20%20%20%20%3C%21--%20Pulsing%20Sun%20Halo%20--%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22290%22%20cy%3D%22116%22%20r%3D%2246%22%20fill%3D%22%23FDE047%22%20fill-opacity%3D%220.28%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22r%22%20values%3D%2242%3B54%3B42%22%20dur%3D%224s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/circle%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22290%22%20cy%3D%22116%22%20r%3D%2236%22%20fill%3D%22%23FDE047%22%20fill-opacity%3D%220.9%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22106%2C232%20195%2C134%20276%2C204%20342%2C146%20414%2C232%22%20fill%3D%22%232E1065%22%20fill-opacity%3D%220.72%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22106%2C232%20165%2C176%20238%2C232%22%20fill%3D%22%231E1B4B%22%20fill-opacity%3D%220.85%22/%3E%0A%20%20%20%20%3C%21--%20Rotating%20Creator%20Color%20Wheel%20--%3E%0A%20%20%20%20%3Crect%20x%3D%22122%22%20y%3D%2264%22%20width%3D%2296%22%20height%3D%2258%22%20rx%3D%227%22%20fill%3D%22%230F172A%22%20fill-opacity%3D%220.62%22%20stroke%3D%22%23FDE68A%22%20stroke-opacity%3D%220.45%22/%3E%0A%20%20%20%20%3Cg%3E%0A%20%20%20%20%20%20%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22rotate%22%20from%3D%220%20152%2093%22%20to%3D%22360%20152%2093%22%20dur%3D%225s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22152%22%20cy%3D%2293%22%20r%3D%2216%22%20stroke%3D%22%23FB923C%22%20stroke-width%3D%225%22%20stroke-dasharray%3D%2235%2065%22/%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22152%22%20cy%3D%2293%22%20r%3D%2216%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%225%22%20stroke-dasharray%3D%2235%2065%22%20stroke-dashoffset%3D%22-35%22/%3E%0A%20%20%20%20%3C/g%3E%0A%20%20%20%20%3Crect%20x%3D%22176%22%20y%3D%2282%22%20width%3D%2230%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22%23FDE68A%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22176%22%20y%3D%2296%22%20width%3D%2224%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22%23FFFFFF%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22width%22%20values%3D%2218%3B32%3B18%22%20dur%3D%223s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/rect%3E%0A%20%20%20%20%3C%21--%20Keyboard%20Deck%20--%3E%0A%20%20%20%20%3Cpolygon%20points%3D%2292%2C248%20428%2C248%20474%2C294%2046%2C294%22%20fill%3D%22url%28%23roseGold%29%22%20stroke%3D%22%2392400E%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22116%2C253%20404%2C253%20424%2C274%2096%2C274%22%20fill%3D%22%23291D16%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22112%22%20y1%3D%22258%22%20x2%3D%22408%22%20y2%3D%22258%22%20stroke%3D%22%23FDE68A%22%20stroke-opacity%3D%220.6%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%2212%203%22%3E%0A%20%20%20%20%20%20%3Canimate%20attributeName%3D%22stroke-opacity%22%20values%3D%220.35%3B0.9%3B0.35%22%20dur%3D%222.8s%22%20repeatCount%3D%22indefinite%22/%3E%0A%20%20%20%20%3C/line%3E%0A%20%20%20%20%3Cline%20x1%3D%22107%22%20y1%3D%22263%22%20x2%3D%22413%22%20y2%3D%22263%22%20stroke%3D%22%23FDE68A%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%2214%203%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%22102%22%20y1%3D%22268%22%20x2%3D%22418%22%20y2%3D%22268%22%20stroke%3D%22%23FDE68A%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%2216%203%22/%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22214%2C277%20306%2C277%20312%2C290%20208%2C290%22%20fill%3D%22%23FEF3C7%22%20fill-opacity%3D%220.65%22%20stroke%3D%22%23B45309%22%20stroke-width%3D%221%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M46%20294h428v6c0%204-6%207-14%207H60c-8%200-14-3-14-7v-6z%22%20fill%3D%22%23B45309%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E"),
+    radial-gradient(circle at 18% 20%, rgba(249, 115, 22, 0.36), transparent 48%),
+    radial-gradient(circle at 82% 80%, rgba(225, 29, 72, 0.32), transparent 50%),
+    linear-gradient(135deg, #2A120A 0%, #581C2C 50%, #3B0764 100%);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+  background-position: right 3% bottom 4%, 0 0, 0 0, 0 0;
+  background-size: min(480px, 42vw) auto, 100% 100%, 100% 100%, 100% 100%;
+  animation: realLaptopDrift 9.5s ease-in-out infinite alternate;
+}
+
+/* Frosted readability over full-color realistic laptop artwork */
+:root[data-theme="real-studio-pro"] .panel,
+:root[data-theme="real-gaming-rgb"] .panel,
+:root[data-theme="real-open-board"] .panel,
+:root[data-theme="real-creator-gold"] .panel,
+:root[data-theme="real-studio-pro"] .tabs,
+:root[data-theme="real-gaming-rgb"] .tabs,
+:root[data-theme="real-open-board"] .tabs,
+:root[data-theme="real-creator-gold"] .tabs {
+  backdrop-filter: blur(10px) saturate(135%);
+  -webkit-backdrop-filter: blur(10px) saturate(135%);
+}
+
+
+
+/* ============================================================
+   SNOWFALL VIDEO THEME (Live 60fps Canvas Snowfall Stream)
+   ============================================================ */
+:root[data-theme="snow-video"] {
+  --bg: #071626;
+  --surface: rgba(11, 27, 46, 0.80);
+  --surface-2: rgba(17, 40, 66, 0.86);
+  --fg: #F0F9FF;
+  --muted: #93C5FD;
+  --line: rgba(125, 211, 252, 0.28);
+  --accent: #38BDF8;
+  --accent-hover: #7DD3FC;
+  --accent-fg: #041524;
+  --accent-soft: rgba(56, 189, 248, 0.20);
+  --danger: #FF8A80;
+  --focus: #38BDF8;
+  --banner-c1: #0369A1;
+  --banner-c2: #0284C7;
+  --banner-c3: #071626;
+  --live-1: rgba(56, 189, 248, 0.24);
+  --live-2: rgba(186, 230, 253, 0.18);
+  --live-3: rgba(14, 165, 233, 0.16);
+  --live-4: rgba(224, 242, 254, 0.14);
+  --live-grid: rgba(125, 211, 252, 0.06);
+  color-scheme: dark;
+}
+
+#snowfall-video-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: none;
+}
+
+:root[data-theme="snow-video"] #snowfall-video-canvas {
+  display: block;
+}
+
+:root[data-theme="snow-video"] .app-live-bg {
+  background-color: #071626;
+  background-image: linear-gradient(180deg, #061322 0%, #0D2944 58%, #153B5E 100%);
+  animation: none;
+}
+
+:root[data-theme="snow-video"] .auth-screen {
+  background-color: #071626;
+  background-image: linear-gradient(180deg, #061322 0%, #0D2944 58%, #153B5E 100%);
+}
+
+:root[data-theme="snow-video"] .panel,
+:root[data-theme="snow-video"] .tabs {
+  backdrop-filter: blur(10px) saturate(135%);
+  -webkit-backdrop-filter: blur(10px) saturate(135%);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .app-live-bg, .app-live-bg::before, .app-live-bg::after, .hero-banner, .hero-banner::before, .panel::before { animation: none !important; }
+  .app-live-bg, .app-live-bg::before, .app-live-bg::after, .auth-screen, .hero-banner, .hero-banner::before, .panel::before { animation: none !important; }
 }
 </style>
 </head>
 <body>
+<canvas id="snowfall-video-canvas" aria-hidden="true"></canvas>
 
 
 <main class="auth-screen" id="license-screen">
@@ -1612,6 +2142,14 @@ label.chk.bad input { accent-color: var(--danger); }
       </div>
     </div>
 
+    <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <div>
+        <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);font-weight:700">Machine ID</div>
+        <div id="login-machine-id" style="font-family:var(--font-mono);font-size:0.9rem;font-weight:700;color:var(--accent);margin-top:1px">RD-XXXX-XXXX</div>
+      </div>
+      <button class="btn small" type="button" id="login-copy-id">Copy ID</button>
+    </div>
+
     <form class="auth-form" id="login-form" novalidate>
       <div class="field">
         <label for="login-user">Username</label>
@@ -1636,6 +2174,9 @@ label.chk.bad input { accent-color: var(--danger); }
       <select class="btn small" id="auth-theme-select" aria-label="Select theme" style="width:auto;padding:5px 10px"></select>
       <button class="btn small" type="button" id="reset-admin-btn">Reset default admin</button>
     </div>
+    <p class="note" style="margin:12px 0 0;text-align:center;font-size:0.78rem">
+      Copyright &copy; 2026 Sangam Technologies . All rights reserved.
+    </p>
   </div>
 </main>
 
@@ -1668,7 +2209,8 @@ label.chk.bad input { accent-color: var(--danger); }
         </div>
       </div>
     </div>
-    <div class="chips" id="chips" role="group" aria-label="Filter by status"></div>
+    <span style="position:absolute;top:0;right:0;padding:3px 12px;font-size:0.72rem;font-weight:600;color:rgba(255,255,255,0.95);background:rgba(15,23,42,0.28);border-bottom:1px solid rgba(255,255,255,0.24);border-left:1px solid rgba(255,255,255,0.24);border-bottom-left-radius:10px;z-index:2;letter-spacing:0.01em">Copyright &copy; 2026 Sangam Technologies . All rights reserved.</span>
+    <div class="chips" id="chips" role="group" aria-label="Filter by status" style="margin-top:14px"></div>
   </header>
 
   
@@ -2594,6 +3136,10 @@ label.chk.bad input { accent-color: var(--danger); }
       <div class="tblwrap" id="ic-table"></div>
     </section>
   </div>
+
+  <footer class="note" style="text-align:center;padding:8px 0 4px;font-size:0.8rem">
+    Copyright &copy; 2026 Sangam Technologies . All rights reserved.
+  </footer>
 </div>
 
 <!-- Print / A4 Preview Modal -->
@@ -3144,7 +3690,11 @@ label.chk.bad input { accent-color: var(--danger); }
       cachedDeviceId = stored;
       return cachedDeviceId;
     }
-    var id = computeHardwareMachineId();
+    var id = "";
+    try { id = computeHardwareMachineId(); } catch (e) {}
+    if (!/^RD-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(id)) {
+      id = "RD-LAB0-2026";
+    }
     cachedDeviceId = id;
     try { localStorage.setItem(DEVID_KEY, id); } catch (e) {}
     return id;
@@ -3254,6 +3804,17 @@ label.chk.bad input { accent-color: var(--danger); }
   /* ---------- Theme Management ---------- */
   var THEMES = [
     ["auto", "Theme: Auto (Ocean)"],
+    ["snow-video", "Theme: Snowfall Video (Live HD)"],
+    ["real-studio-pro", "Theme: Realistic Studio Pro Laptop (3D Color)"],
+    ["real-gaming-rgb", "Theme: Realistic RGB Gaming Laptop (3D Color)"],
+    ["real-open-board", "Theme: Realistic Open Motherboard Repair (3D Color)"],
+    ["real-creator-gold", "Theme: Realistic Sunset OLED Laptop (3D Color)"],
+    ["laptop-lab", "Theme: Laptop Repair Lab (Laptop Art)"],
+    ["pcb-emerald", "Theme: Motherboard PCB (Laptop Art)"],
+    ["cyber-laptop", "Theme: Cyber Laptop Neon (Laptop Art)"],
+    ["ultrabook-silver", "Theme: Ultrabook Silver (Laptop Art)"],
+    ["bios-blueprint", "Theme: BIOS Blueprint (Laptop Art)"],
+    ["solder-amber", "Theme: Rework & Solder Lab (Laptop Art)"],
     ["light", "Theme: Clean Light"],
     ["emerald", "Theme: Emerald Mint"],
     ["indigo", "Theme: Royal Indigo"],
@@ -3277,8 +3838,19 @@ label.chk.bad input { accent-color: var(--danger); }
     "water-drop":  { label: "Glass & Water Drop", c1: "#0369A1", c2: "#38BDF8", soft: "#E0F2FE" },
     "classic-bw":  { label: "Classic Black & White", c1: "#111111", c2: "#555555", soft: "#EEEEEE" },
     "dark":        { label: "Deep Dark", c1: "#0F172A", c2: "#475569", soft: "#E2E8F0" },
-    "midnight":    { label: "Midnight Blue", c1: "#1E3A8A", c2: "#6366F1", soft: "#E0E7FF" },
-    "forest-dark": { label: "Emerald Night", c1: "#064E3B", c2: "#10B981", soft: "#D1FAE5" }
+    "midnight":         { label: "Midnight Blue", c1: "#1E3A8A", c2: "#6366F1", soft: "#E0E7FF" },
+    "forest-dark":      { label: "Emerald Night", c1: "#064E3B", c2: "#10B981", soft: "#D1FAE5" },
+    "laptop-lab":       { label: "Laptop Repair Lab", c1: "#0284C7", c2: "#0D9488", soft: "#DCEFFC" },
+    "pcb-emerald":      { label: "Motherboard PCB", c1: "#059669", c2: "#10B981", soft: "#D1FAE5" },
+    "cyber-laptop":     { label: "Cyber Laptop", c1: "#0284C7", c2: "#9333EA", soft: "#E0F2FE" },
+    "ultrabook-silver": { label: "Ultrabook Silver", c1: "#334155", c2: "#64748B", soft: "#E2E8F0" },
+    "bios-blueprint":   { label: "BIOS Blueprint", c1: "#0369A1", c2: "#0284C7", soft: "#D7ECFA" },
+    "solder-amber":      { label: "Rework & Solder Lab", c1: "#D97706", c2: "#B45309", soft: "#FEF3C7" },
+    "real-studio-pro":   { label: "Realistic Studio Pro", c1: "#0284C7", c2: "#4F46E5", soft: "#E0F2FE" },
+    "real-gaming-rgb":   { label: "Realistic RGB Gaming", c1: "#E11D48", c2: "#7C3AED", soft: "#FFE4E6" },
+    "real-open-board":   { label: "Realistic Motherboard", c1: "#059669", c2: "#D97706", soft: "#D1FAE5" },
+    "real-creator-gold": { label: "Realistic Sunset OLED", c1: "#EA580C", c2: "#E11D48", soft: "#FFEDD5" },
+    "snow-video":        { label: "Snowfall Video", c1: "#0284C7", c2: "#38BDF8", soft: "#E0F2FE" }
   };
 
   function docThemeCss() {
@@ -3376,7 +3948,9 @@ label.chk.bad input { accent-color: var(--danger); }
 
   function updateAuthUI() {
     var licCheck = checkStoredLicense();
-    if ($("lic-device-id")) $("lic-device-id").textContent = getDeviceId();
+    var devId = getDeviceId();
+    if ($("lic-device-id")) $("lic-device-id").textContent = devId;
+    if ($("login-machine-id")) $("login-machine-id").textContent = devId;
     if (!licCheck.ok) {
       $("license-screen").hidden = false;
       $("auth-screen").hidden = true;
@@ -9631,6 +10205,7 @@ label.chk.bad input { accent-color: var(--danger); }
       $("login-pw-toggle").textContent = show ? "Hide" : "Show";
     });
     $("login-form").addEventListener("submit", handleLogin);
+  if ($("login-copy-id")) $("login-copy-id").addEventListener("click", function() { copyText(getDeviceId(), "Machine ID copied"); });
 
     if ($("lic-device-id")) $("lic-device-id").textContent = getDeviceId();
     if ($("lic-copy-id")) {
@@ -10255,6 +10830,161 @@ label.chk.bad input { accent-color: var(--danger); }
   }
 
   initApp();
+})();
+</script>
+<script>
+(function() {
+  var canvas = document.getElementById("snowfall-video-canvas");
+  if (!canvas) return;
+  var ctx = canvas.getContext("2d");
+  var flakes = [];
+  var rafId = null;
+  var width = 0, height = 0;
+
+  function isSnowVideoActive() {
+    return document.documentElement.getAttribute("data-theme") === "snow-video";
+  }
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function initFlakes() {
+    var count = Math.min(220, Math.max(95, Math.floor((width * height) / 7500)));
+    flakes = [];
+    for (var i = 0; i < count; i++) {
+      var layer = i % 3; // 0: far tiny, 1: mid soft, 2: near bright bokeh
+      flakes.push({
+        x: Math.random() * (width || 1280),
+        y: Math.random() * (height || 800),
+        r: layer === 0 ? (1.2 + Math.random() * 1.4) : (layer === 1 ? (2.4 + Math.random() * 2.2) : (4.2 + Math.random() * 3.4)),
+        vy: layer === 0 ? (0.65 + Math.random() * 0.7) : (layer === 1 ? (1.25 + Math.random() * 1.1) : (2.1 + Math.random() * 1.5)),
+        vx: (Math.random() - 0.5) * 0.65,
+        swayAmp: 0.4 + Math.random() * 1.3,
+        swayFreq: 0.008 + Math.random() * 0.014,
+        phase: Math.random() * Math.PI * 2,
+        alpha: layer === 0 ? (0.35 + Math.random() * 0.25) : (layer === 1 ? (0.55 + Math.random() * 0.3) : (0.72 + Math.random() * 0.25)),
+        blur: layer === 2
+      });
+    }
+  }
+
+  function drawSceneBackdrop() {
+    // Deep winter twilight sky + distant mountain range + snowdrift ground
+    var sky = ctx.createLinearGradient(0, 0, 0, height);
+    sky.addColorStop(0, "#051120");
+    sky.addColorStop(0.55, "#0C2742");
+    sky.addColorStop(1, "#18426B");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
+
+    // Soft winter moon / light glow
+    var moonX = width * 0.78;
+    var moonY = height * 0.2;
+    var moonGlow = ctx.createRadialGradient(moonX, moonY, 6, moonX, moonY, Math.min(width, height) * 0.26);
+    moonGlow.addColorStop(0, "rgba(224, 242, 254, 0.35)");
+    moonGlow.addColorStop(1, "rgba(56, 189, 248, 0)");
+    ctx.fillStyle = moonGlow;
+    ctx.fillRect(0, 0, width, height);
+
+    // Distant snowy peaks
+    var baseLine = height * 0.84;
+    ctx.fillStyle = "rgba(15, 41, 68, 0.85)";
+    ctx.beginPath();
+    ctx.moveTo(0, baseLine);
+    ctx.lineTo(width * 0.16, height * 0.56);
+    ctx.lineTo(width * 0.34, baseLine);
+    ctx.lineTo(width * 0.56, height * 0.48);
+    ctx.lineTo(width * 0.78, baseLine);
+    ctx.lineTo(width * 0.93, height * 0.58);
+    ctx.lineTo(width, baseLine);
+    ctx.closePath();
+    ctx.fill();
+
+    // Rolling snow ground at bottom
+    var snowGrad = ctx.createLinearGradient(0, baseLine - 18, 0, height);
+    snowGrad.addColorStop(0, "rgba(224, 242, 254, 0.88)");
+    snowGrad.addColorStop(1, "rgba(186, 230, 253, 0.96)");
+    ctx.fillStyle = snowGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, baseLine + 10);
+    ctx.quadraticCurveTo(width * 0.3, baseLine - 16, width * 0.62, baseLine + 6);
+    ctx.quadraticCurveTo(width * 0.84, baseLine + 20, width, baseLine - 4);
+    ctx.lineTo(width, height);
+    ctx.lineTo(0, height);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function step() {
+    if (!isSnowVideoActive()) {
+      rafId = null;
+      return;
+    }
+    drawSceneBackdrop();
+
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.phase += f.swayFreq;
+      f.x += f.vx + Math.sin(f.phase) * f.swayAmp * 0.45;
+      f.y += f.vy;
+
+      if (f.y - f.r > height + 10) {
+        f.y = -f.r - 8;
+        f.x = Math.random() * width;
+      }
+      if (f.x > width + 20) f.x = -20;
+      else if (f.x < -20) f.x = width + 20;
+
+      ctx.save();
+      ctx.globalAlpha = f.alpha;
+      if (f.blur) {
+        var g = ctx.createRadialGradient(f.x, f.y, 0.5, f.x, f.y, f.r);
+        g.addColorStop(0, "#FFFFFF");
+        g.addColorStop(0.65, "rgba(240, 249, 255, 0.7)");
+        g.addColorStop(1, "rgba(186, 230, 253, 0)");
+        ctx.fillStyle = g;
+      } else {
+        ctx.fillStyle = "#FFFFFF";
+      }
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    rafId = requestAnimationFrame(step);
+  }
+
+  function startIfNeeded() {
+    if (isSnowVideoActive()) {
+      resize();
+      if (!flakes.length) initFlakes();
+      if (!rafId) rafId = requestAnimationFrame(step);
+    } else if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  window.addEventListener("resize", function() {
+    resize();
+    initFlakes();
+  });
+
+  var observer = new MutationObserver(startIfNeeded);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startIfNeeded);
+  } else {
+    startIfNeeded();
+  }
 })();
 </script>
 </body>
