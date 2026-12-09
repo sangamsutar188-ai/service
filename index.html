@@ -1808,6 +1808,48 @@ label.chk.bad input { accent-color: var(--danger); }
 @media (prefers-reduced-motion: reduce) {
   .app-live-bg, .app-live-bg::before, .app-live-bg::after, .auth-screen, .hero-banner, .hero-banner::before, .panel::before { animation: none !important; }
 }
+
+/* Always-visible bottom copyright text only (no border or bar, post-login only) */
+body:has(#app-wrap:not([hidden])) {
+  padding-bottom: 48px;
+}
+
+.fixed-copyright-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  z-index: 35;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 2px 12px;
+  color: var(--muted);
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  text-shadow: 0 1px 2px var(--bg);
+  transition: transform 0.25s ease, color 0.25s ease;
+  pointer-events: none;
+}
+
+/* When scrolling down: letters move slightly upward */
+.fixed-copyright-bar.scroll-up-lift {
+  transform: translateY(-10px);
+  color: var(--fg);
+}
+
+/* When scrolling up / resting: letters settle back at the bottom */
+.fixed-copyright-bar.scroll-down-rest {
+  transform: translateY(0);
+}
+
+@media print {
+  .fixed-copyright-bar { display: none !important; }
+}
+
 </style>
 </head>
 <body>
@@ -3129,7 +3171,7 @@ label.chk.bad input { accent-color: var(--danger); }
     </section>
   </div>
 
-  <footer class="note" style="text-align:center;padding:8px 0 4px;font-size:0.8rem">
+  <footer class="note fixed-copyright-bar" id="app-copyright-bar">
     Copyright &copy; 2026 Sangam Technologies . All rights reserved.
   </footer>
 </div>
@@ -10975,6 +11017,25 @@ label.chk.bad input { accent-color: var(--danger); }
   } else {
     startIfNeeded();
   }
+
+  /* ---------- Scroll-Reactive Always-Visible Copyright Letters ---------- */
+  (function initCopyrightScrollBar() {
+    var bar = document.getElementById("app-copyright-bar");
+    if (!bar) return;
+    var lastY = window.scrollY || 0;
+    window.addEventListener("scroll", function() {
+      var y = window.scrollY || 0;
+      if (y > lastY && y > 40) {
+        bar.classList.add("scroll-up-lift");
+        bar.classList.remove("scroll-down-rest");
+      } else {
+        bar.classList.remove("scroll-up-lift");
+        bar.classList.add("scroll-down-rest");
+      }
+      lastY = y <= 0 ? 0 : y;
+    }, { passive: true });
+  })();
+
 })();
 </script>
 </body>
