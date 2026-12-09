@@ -1779,16 +1779,14 @@ label.chk.bad input { accent-color: var(--danger); }
       </div>
     </form>
     <hr style="border:0;border-top:1px solid var(--line);margin:18px 0 14px">
-    <h3 style="margin:0 0 6px;font-size:1rem">Auto-save data to this PC (drive / folder)</h3>
+    <h3 style="margin:0 0 6px;font-size:1rem">Data location (live data folder)</h3>
     <p class="note" id="fs-status" style="margin:0 0 10px"></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn small primary" type="button" id="fs-choose">Choose save file…</button>
-      <button class="btn small" type="button" id="fs-open">Open existing data file…</button>
-      <button class="btn small primary" type="button" id="fs-reconnect" hidden>Reconnect</button>
+      <button class="btn small primary" type="button" id="fs-choose">Choose data folder…</button>
       <button class="btn small" type="button" id="fs-now" hidden>Save now</button>
-      <button class="btn small danger" type="button" id="fs-off" hidden>Stop auto-save</button>
+      <button class="btn small danger" type="button" id="fs-off" hidden>Disconnect folder</button>
     </div>
-    <p class="note" style="margin:10px 0 0">Pick a file location such as <b>D:\RepairDesk\RepairDesk-Data.json</b> (or a OneDrive / Google Drive folder to also get a cloud copy). Every change is then saved to that file automatically. Works in Chrome and Edge on a computer.</p>
+    <p class="note" style="margin:10px 0 0">Choose a folder such as <b>D:\RepairDeskData</b>. The app reads its data from <b>RepairDesk-Data.json</b> in that folder and saves every change there. To move your data, copy that file to the new folder and choose it. Use it from one computer at a time. The license stays outside this folder. Works in Chrome and Edge on a computer.</p>
   </section>
 
   <section class="panel" id="shop-panel" hidden>
@@ -2840,13 +2838,17 @@ label.chk.bad input { accent-color: var(--danger); }
   var dbState = { jobs: [], dealers: [], shop: { name: "Sangam Computers Belgaum", phone: "", address: "" }, users: [], contacts: [], suppliers: [], invoices: [], ics: [], purchases: [], docTheme: "default", theme: "auto", licenseKey: "" };
 
   function syncDesktopState(patch) {
-    try {
-      Object.keys(patch || {}).forEach(function(k) { dbState[k] = patch[k]; });
-      localStorage.setItem(DBKEY, JSON.stringify(dbState));
-    } catch (e) {
+    var cached = true;
+    Object.keys(patch || {}).forEach(function(k) { dbState[k] = patch[k]; });
+    try { localStorage.setItem(DBKEY, JSON.stringify(dbState)); } catch (e) { cached = false; }
+    var dataChanged = Object.keys(patch || {}).some(function(k) { return k !== "licenseKey"; });
+    if (fsDir && dataChanged) {
+      fsSeq++;
+      fsSetMeta({ dirty: true, cacheOk: cached });
+      fsQueueWrite();
+    } else if (!cached) {
       toast("Could not save: browser storage is full or blocked. Make a backup now.");
     }
-    try { fsQueueWrite(); } catch (e2) {}
   }
 
   function loadDesktopState() {
@@ -2856,6 +2858,12 @@ label.chk.bad input { accent-color: var(--danger); }
         var raw = localStorage.getItem(DBKEY);
         if (raw) data = JSON.parse(raw);
       } catch (e) {}
+      if (fsData) {
+        fsData.licenseKey = (data && data.licenseKey) || "";
+        data = fsData;
+        fsData = null;
+        try { localStorage.setItem(DBKEY, JSON.stringify(data)); } catch (e3) {}
+      }
       if (!data || typeof data !== "object") data = {};
       jobs = Array.isArray(data.jobs) ? data.jobs : [];
       dealers = Array.isArray(data.dealers) ? data.dealers : [];
@@ -9197,16 +9205,18 @@ label.chk.bad input { accent-color: var(--danger); }
   }
 
 
-  /* ---------- Auto-save to a file on this PC (File System Access API) ---------- */
-  var fsHandle = null;
+  /* ---------- Data folder on this PC (live data location, like TallyPrime) ---------- */
+  var FS_FILE = "RepairDesk-Data.json";
+  var FS_META = "repairdesk.fs.meta";
+  var fsDir = null;
+  var fsData = null;
   var fsTimer = null;
   var fsState = "off";
   var fsLast = null;
-  var fsNotified = false;
+  var fsSeq = 0;
+  var fsChain = Promise.resolve();
 
-  function fsSupported() {
-    return typeof window.showSaveFilePicker === "function" && typeof window.showOpenFilePicker === "function";
-  }
+  function fsSupported() { return typeof window.showDirectoryPicker === "function"; }
 
   function fsIdb() {
     return new Promise(function(res, rej) {
@@ -9236,131 +9246,210 @@ label.chk.bad input { accent-color: var(--danger); }
     });
   }
 
+  function fsMeta() {
+    try { return JSON.parse(localStorage.getItem(FS_META)) || {}; } catch (e) { return {}; }
+  }
+  function fsSetMeta(patch) {
+    try { localStorage.setItem(FS_META, JSON.stringify(Object.assign(fsMeta(), patch))); } catch (e) {}
+  }
+
+  // Resolves to the parsed data, or null if the folder has no data file yet.
+  function fsRead(dir) {
+    return dir.getFileHandle(FS_FILE).then(function(h) {
+      return h.getFile().then(function(f) { return f.text(); }).then(function(text) {
+        var d = JSON.parse(text);
+        if (!d || !Array.isArray(d.jobs)) throw new Error("bad data file");
+        return d;
+      });
+    }, function(e) {
+      if (e && e.name === "NotFoundError") {
+        // Make sure the folder itself still exists (drive may be unplugged).
+        return dir.keys().next().then(function() { return null; });
+      }
+      throw e;
+    });
+  }
+
+  // The license key is deliberately never written into the data folder.
+  function fsPut(dir) {
+    var out = Object.assign({}, dbState, { savedAt: new Date().toISOString() + "-" + Math.random().toString(36).slice(2, 7) });
+    delete out.licenseKey;
+    return dir.getFileHandle(FS_FILE, { create: true }).then(function(h) {
+      return h.createWritable();
+    }).then(function(w) {
+      return w.write(JSON.stringify(out, null, 2)).then(function() { return w.close(); });
+    }).then(function() { return out.savedAt; });
+  }
+
+  function fsWrite() {
+    var run = fsChain.then(function() {
+      var dir = fsDir;
+      if (!dir || fsState === "blocked") return false;
+      var seq = fsSeq;
+      return fsRead(dir).then(function(cur) {
+        if (cur && cur.savedAt !== fsMeta().stamp) {
+          fsState = "blocked";
+          fsRender();
+          fsGate("The data in folder “" + dir.name + "” was changed by another window or computer. Your last change was not saved there. Click Open data to load the latest data.").then(function() { location.reload(); });
+          return false;
+        }
+        return fsPut(dir).then(function(stamp) {
+          fsSetMeta({ stamp: stamp, dirty: seq !== fsSeq });
+          fsState = "ok";
+          fsLast = new Date();
+          fsRender();
+          return true;
+        });
+      }).catch(function() {
+        fsState = "error";
+        fsRender();
+        toast("NOT SAVED to the data folder. Check the folder or drive, then open Backup Data and click Save now.");
+        return false;
+      });
+    });
+    fsChain = run;
+    return run;
+  }
+
+  function fsQueueWrite() {
+    clearTimeout(fsTimer);
+    fsTimer = setTimeout(fsWrite, 300);
+  }
+
+  window.addEventListener("beforeunload", function(e) {
+    if (fsDir && fsState !== "blocked" && fsMeta().dirty) { e.preventDefault(); e.returnValue = ""; }
+  });
+
+  // Blocking screen shown until the data folder can be opened.
+  function fsGate(message) {
+    return new Promise(function(resolve) {
+      var dlg = document.createElement("dialog");
+      dlg.id = "fs-gate";
+      dlg.style.cssText = "max-width:420px;padding:20px;border-radius:12px;border:1px solid #888";
+      var p = document.createElement("p");
+      p.textContent = message;
+      var done = false;
+      function finish() { done = true; dlg.close(); dlg.remove(); resolve(); }
+      function button(id, label, fn) {
+        var b = document.createElement("button");
+        b.type = "button"; b.id = id; b.className = "btn small"; b.textContent = label;
+        b.style.marginRight = "8px";
+        b.addEventListener("click", fn);
+        return b;
+      }
+      dlg.appendChild(p);
+      dlg.appendChild(button("fs-gate-open", "Open data", function() {
+        fsDir.requestPermission({ mode: "readwrite" }).then(function(perm) {
+          if (perm !== "granted") { p.textContent = "Permission was not given. Click Open data again and allow access."; return; }
+          finish();
+        }).catch(function() { p.textContent = "Could not open the folder. Choose the folder again."; });
+      }));
+      dlg.appendChild(button("fs-gate-choose", "Choose folder…", function() { fsChoose(); }));
+      dlg.appendChild(button("fs-gate-off", "Disconnect folder", function() { fsStop(); }));
+      dlg.addEventListener("cancel", function(e) { e.preventDefault(); });
+      dlg.addEventListener("close", function() { if (!done) dlg.showModal(); });
+      document.body.appendChild(dlg);
+      dlg.showModal();
+    });
+  }
+
+  // Runs before the app loads its data: the folder is the source of truth.
+  function fsBoot() {
+    if (!fsSupported()) return Promise.resolve();
+    return fsKvGet("dir").catch(function() { return null; }).then(function(dir) {
+      if (!dir) return;
+      fsDir = dir;
+      function again(msg) { return fsGate(msg).then(open); }
+      function open() {
+        return dir.queryPermission({ mode: "readwrite" }).then(function(perm) {
+          if (perm !== "granted") return again("Data folder: “" + dir.name + "”. Click Open data and allow access.");
+          return fsRead(dir).then(function(d) {
+            if (!d) return again("No " + FS_FILE + " found in “" + dir.name + "”. Choose the correct data folder.");
+            var meta = fsMeta();
+            var cache = null;
+            try { cache = JSON.parse(localStorage.getItem(DBKEY)); } catch (e) {}
+            if (meta.dirty && meta.cacheOk !== false && cache) {
+              if (d.savedAt === meta.stamp) {
+                // Last change never reached the folder: write it now.
+                dbState = cache;
+                return fsPut(dir).then(function(stamp) {
+                  fsSetMeta({ stamp: stamp, dirty: false });
+                  fsState = "ok";
+                });
+              }
+              downloadBlob("RepairDesk_Unsaved_" + today() + ".json", JSON.stringify(cache, null, 2), "application/json");
+              toast("Some unsaved changes were downloaded as a separate file.");
+            }
+            fsData = d;
+            fsState = "ok";
+            fsSetMeta({ stamp: d.savedAt, dirty: false });
+          });
+        }).catch(function() {
+          return again("Cannot read the data in “" + dir.name + "”. Check that the drive is connected and the file is not damaged.");
+        });
+      }
+      return open();
+    });
+  }
+
+  function fsChoose() {
+    window.showDirectoryPicker({ id: "repairdesk-data", mode: "readwrite" }).then(function(dir) {
+      return dir.requestPermission({ mode: "readwrite" }).then(function(perm) {
+        if (perm !== "granted") { toast("Permission was not given."); return; }
+        return fsRead(dir).then(function(d) {
+          if (d) {
+            if (!window.confirm("“" + dir.name + "” already has RepairDesk data (" + d.jobs.length + " job cards). Open it? A copy of the current data will be downloaded first.")) return;
+            downloadBlob("RepairDesk_BeforeSwitch_" + today() + ".json", JSON.stringify(dbState, null, 2), "application/json");
+            return fsSwitch(dir, d.savedAt);
+          }
+          if (!window.confirm("Save the current data (" + (dbState.jobs || []).length + " job cards) into “" + dir.name + "” and use it as the data folder?")) return;
+          return fsPut(dir).then(function(stamp) { return fsSwitch(dir, stamp); });
+        });
+      });
+    }).catch(function(e) {
+      if (e && e.name !== "AbortError") toast("Could not use that folder.");
+    });
+  }
+
+  function fsSwitch(dir, stamp) {
+    clearTimeout(fsTimer);
+    return fsChain.then(function() { return fsKvSet("dir", dir); }).then(function() {
+      fsDir = null;
+      fsSetMeta({ stamp: stamp, dirty: false, cacheOk: true });
+      location.reload();
+    });
+  }
+
+  function fsStop() {
+    if (!window.confirm("Disconnect the data folder? The files stay in the folder. The app will use the copy kept in this browser, which may be older or incomplete.")) return;
+    clearTimeout(fsTimer);
+    fsDir = null;
+    fsKvSet("dir", undefined).then(function() {
+      fsSetMeta({ stamp: "", dirty: false });
+      location.reload();
+    });
+  }
+
   function fsRender() {
     var st = $("fs-status");
     if (!st) return;
     var supported = fsSupported();
     var msg;
-    if (!supported) msg = "This browser cannot auto-save to a PC folder. Open the app in Chrome or Edge on your computer. You can still use “Create dated backup” above.";
-    else if (!fsHandle) msg = "Not connected. Your data is saved only inside this browser. Click “Choose save file…” to also save it to your PC.";
-    else if (fsState === "needperm") msg = "Save file: " + fsHandle.name + ". The browser needs your permission again after reopening. Click Reconnect.";
-    else if (fsState === "error") msg = "Save file: " + fsHandle.name + ". The last save failed (file may be moved, locked or the drive missing). Click Save now to retry.";
-    else msg = "Auto-saving to: " + fsHandle.name + (fsLast ? " · last saved " + fsLast.toLocaleTimeString("en-IN") : "") + ". Every change is written to this file.";
+    if (!supported) msg = "This browser cannot use a PC folder. Open the app in Chrome or Edge on your computer.";
+    else if (!fsDir) msg = "No data folder selected. Data is saved only inside this browser. Click “Choose data folder…” (for example D:\\RepairDeskData).";
+    else if (fsState === "error" || fsState === "blocked") msg = "Data folder: " + fsDir.name + ". The last change is NOT saved there. Check the drive and click Save now.";
+    else msg = "Data folder: " + fsDir.name + " (" + FS_FILE + ")" + (fsLast ? " · last saved " + fsLast.toLocaleTimeString("en-IN") : "") + ".";
     st.textContent = msg;
     $("fs-choose").hidden = !supported;
-    $("fs-open").hidden = !supported;
-    $("fs-reconnect").hidden = !(supported && fsHandle && fsState === "needperm");
-    $("fs-now").hidden = !(supported && fsHandle && fsState !== "needperm");
-    $("fs-off").hidden = !(supported && fsHandle);
-    $("fs-choose").textContent = fsHandle ? "Change save file…" : "Choose save file…";
-  }
-
-  function fsWrite() {
-    if (!fsHandle) return Promise.resolve(false);
-    return fsHandle.queryPermission({ mode: "readwrite" }).then(function(p) {
-      if (p !== "granted") {
-        fsState = "needperm";
-        fsRender();
-        if (!fsNotified) { fsNotified = true; toast("PC save file needs permission. Open Backup Data and click Reconnect."); }
-        return false;
-      }
-      return fsHandle.createWritable().then(function(w) {
-        return w.write(JSON.stringify(dbState, null, 2)).then(function() { return w.close(); });
-      }).then(function() {
-        fsState = "ok";
-        fsLast = new Date();
-        fsRender();
-        return true;
-      });
-    }).catch(function() {
-      fsState = "error";
-      fsRender();
-      return false;
-    });
-  }
-
-  function fsQueueWrite() {
-    if (!fsHandle) return;
-    clearTimeout(fsTimer);
-    fsTimer = setTimeout(fsWrite, 800);
-  }
-
-  var FS_TYPES = [{ description: "RepairDesk data", accept: { "application/json": [".json"] } }];
-
-  function fsChoose() {
-    window.showSaveFilePicker({ suggestedName: "RepairDesk-Data.json", types: FS_TYPES }).then(function(h) {
-      fsHandle = h;
-      fsNotified = false;
-      fsKvSet("handle", h).catch(function() {});
-      return fsWrite();
-    }).then(function(ok) {
-      if (ok) toast("Saving to " + fsHandle.name + " on this PC");
-    }).catch(function(e) {
-      if (e && e.name !== "AbortError") toast("Could not set the save file.");
-    });
-  }
-
-  function fsOpenExisting() {
-    window.showOpenFilePicker({ types: FS_TYPES, multiple: false }).then(function(hs) {
-      var h = hs[0];
-      return h.requestPermission({ mode: "readwrite" }).then(function(p) {
-        if (p !== "granted") { toast("Permission was not given."); return; }
-        return h.getFile().then(function(file) {
-          handleRestoreFile({
-            target: { files: [file], value: "" },
-            onRestored: function() {
-              fsHandle = h;
-              fsNotified = false;
-              fsKvSet("handle", h).catch(function() {});
-              fsWrite().then(function() { toast("Loaded and now auto-saving to " + h.name); });
-            }
-          });
-        });
-      });
-    }).catch(function(e) {
-      if (e && e.name !== "AbortError") toast("Could not open that file.");
-    });
-  }
-
-  function fsReconnect() {
-    if (!fsHandle) return;
-    fsHandle.requestPermission({ mode: "readwrite" }).then(function(p) {
-      if (p !== "granted") { toast("Permission was not given."); return; }
-      fsNotified = false;
-      return fsWrite().then(function(ok) { if (ok) toast("Reconnected. Saving to " + fsHandle.name); });
-    }).catch(function() { toast("Could not reconnect."); });
-  }
-
-  function fsStop() {
-    if (!window.confirm("Stop auto-saving to the PC file? The file stays on your PC. Data stays in this browser.")) return;
-    fsHandle = null;
-    fsState = "off";
-    clearTimeout(fsTimer);
-    fsKvSet("handle", undefined).catch(function() {});
-    fsRender();
-    toast("PC auto-save turned off");
-  }
-
-  function fsInit() {
-    if (!fsSupported()) { fsRender(); return; }
-    fsKvGet("handle").then(function(h) {
-      if (!h) { fsRender(); return; }
-      fsHandle = h;
-      return h.queryPermission({ mode: "readwrite" }).then(function(p) {
-        if (p === "granted") { fsState = "ok"; return fsWrite(); }
-        fsState = "needperm";
-        fsRender();
-        if (!fsNotified) { fsNotified = true; toast("PC save file needs permission. Open Backup Data and click Reconnect."); }
-      });
-    }).catch(function() { fsRender(); });
+    $("fs-now").hidden = !(supported && fsDir);
+    $("fs-off").hidden = !(supported && fsDir);
+    $("fs-choose").textContent = fsDir ? "Change data folder…" : "Choose data folder…";
   }
 
   function initFsButtons() {
     $("fs-choose").addEventListener("click", fsChoose);
-    $("fs-open").addEventListener("click", fsOpenExisting);
-    $("fs-reconnect").addEventListener("click", fsReconnect);
     $("fs-now").addEventListener("click", function() {
-      fsWrite().then(function(ok) { if (ok) toast("Saved to " + fsHandle.name); else toast("Save failed. Check the file or drive."); });
+      fsWrite().then(function(ok) { if (ok) toast("Saved to " + fsDir.name); });
     });
     $("fs-off").addEventListener("click", fsStop);
     fsRender();
@@ -9401,8 +9490,8 @@ label.chk.bad input { accent-color: var(--danger); }
       $("f-status").addEventListener("input", syncWorkFromStatus, true);
     }
 
-    loadDesktopState().then(function() {
-      fsInit();
+    fsBoot().then(loadDesktopState).then(function() {
+      fsRender();
       applyTheme(themeMode, false);
       refreshDocThemeStyle();
       fillShopForm();
