@@ -1786,6 +1786,9 @@ label.chk.bad input { accent-color: var(--danger); }
       <button class="btn small" type="button" id="fs-now" hidden>Save now</button>
       <button class="btn small danger" type="button" id="fs-off" hidden>Disconnect folder</button>
     </div>
+    <label class="note" style="display:flex;gap:8px;align-items:center;margin:10px 0 0"><input type="checkbox" id="fs-autosave"> Auto save: save to the data folder 5 seconds after a change is found (if off, use Save now)</label>
+    <label class="note" style="display:flex;gap:8px;align-items:center;margin:6px 0 0"><input type="checkbox" id="fs-autobackup"> Auto backup: keep dated copies in the Backups folder inside the data folder (at most one every 30 minutes, newest 30 kept)</label>
+    <label class="note" style="display:flex;gap:8px;align-items:center;margin:6px 0 0"><input type="checkbox" id="fs-auto"> Auto refresh data every 2 seconds (shows changes made from another window or computer)</label>
     <p class="note" style="margin:10px 0 0">Choose a folder such as <b>D:\RepairDeskData</b>. The app reads its data from <b>RepairDesk-Data.json</b> in that folder and saves every change there. To move your data, copy that file to the new folder and choose it. Use it from one computer at a time. The license stays outside this folder. Works in Chrome and Edge on a computer.</p>
   </section>
 
@@ -9281,7 +9284,40 @@ label.chk.bad input { accent-color: var(--danger); }
     }).then(function() { return out.savedAt; });
   }
 
+  function fsPref(k, def) {
+    try { var v = localStorage.getItem(k); return v === null ? def : v === "1"; } catch (e) { return def; }
+  }
+
+  // Timestamped copy in the Backups folder inside the data folder (keeps the newest 30).
+  function fsBackupMaybe(dir) {
+    if (!fsPref("repairdesk.fs.autobackup", false)) return Promise.resolve();
+    if (Date.now() - (fsMeta().lastBackup || 0) < 30 * 60 * 1000) return Promise.resolve();
+    var d = new Date();
+    var name = "RepairDesk-Backup-" + dstr(d) + "_" + pad2(d.getHours()) + "-" + pad2(d.getMinutes()) + ".json";
+    var out = Object.assign({}, dbState);
+    delete out.licenseKey;
+    return dir.getDirectoryHandle("Backups", { create: true }).then(function(bd) {
+      return bd.getFileHandle(name, { create: true }).then(function(h) { return h.createWritable(); }).then(function(w) {
+        return w.write(JSON.stringify(out, null, 2)).then(function() { return w.close(); });
+      }).then(function() {
+        fsSetMeta({ lastBackup: Date.now() });
+        var names = [];
+        return (function walk(it) {
+          return it.next().then(function(r) {
+            if (r.done) return;
+            if (/^RepairDesk-Backup-.*\.json$/.test(r.value)) names.push(r.value);
+            return walk(it);
+          });
+        })(bd.keys());
+        }).then(function() {
+        names.sort();
+        return Promise.all(names.slice(0, Math.max(0, names.length - 30)).map(function(n) { return bd.removeEntry(n); }));
+      });
+    }).catch(function() { toast("Auto backup failed. Check the data folder."); });
+  }
+
   function fsWrite() {
+    fsTimer = null;
     var run = fsChain.then(function() {
       var dir = fsDir;
       if (!dir || fsState === "blocked") return false;
@@ -9298,7 +9334,7 @@ label.chk.bad input { accent-color: var(--danger); }
           fsState = "ok";
           fsLast = new Date();
           fsRender();
-          return true;
+          return fsBackupMaybe(dir).then(function() { return true; });
         });
       }).catch(function() {
         fsState = "error";
@@ -9313,7 +9349,9 @@ label.chk.bad input { accent-color: var(--danger); }
 
   function fsQueueWrite() {
     clearTimeout(fsTimer);
-    fsTimer = setTimeout(fsWrite, 300);
+    fsTimer = null;
+    if (!fsPref("repairdesk.fs.autosave", true)) return;
+    fsTimer = setTimeout(fsWrite, 5000);
   }
 
   window.addEventListener("beforeunload", function(e) {
@@ -9442,11 +9480,57 @@ label.chk.bad input { accent-color: var(--danger); }
     st.textContent = msg;
     $("fs-choose").hidden = !supported;
     $("fs-now").hidden = !(supported && fsDir);
+    $("fs-auto").disabled = !(supported && fsDir);
+    $("fs-autosave").disabled = !(supported && fsDir);
+    $("fs-autobackup").disabled = !(supported && fsDir);
     $("fs-off").hidden = !(supported && fsDir);
     $("fs-choose").textContent = fsDir ? "Change data folder…" : "Choose data folder…";
   }
 
+  var fsAutoTimer = null;
+  var FS_AUTO_KEY = "repairdesk.fs.autorefresh";
+
+  function fsAutoTick() {
+    if (!fsDir || fsState !== "ok" || !currentUser) return;
+    if (fsMeta().dirty || fsTimer) return;
+    var a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== "fs-auto") return;
+    if (document.querySelector("dialog[open]")) return;
+    var seq = fsSeq;
+    fsChain = fsChain.then(function() {
+      return fsRead(fsDir).then(function(d) {
+        if (!d || seq !== fsSeq || fsTimer || d.savedAt === fsMeta().stamp) return;
+        fsData = d;
+        fsSetMeta({ stamp: d.savedAt, dirty: false });
+        return loadDesktopState().then(function() { render(); });
+      });
+    }).catch(function() {});
+  }
+
+  function fsAutoApply() {
+    clearInterval(fsAutoTimer);
+    fsAutoTimer = null;
+    var on = false;
+    try { on = localStorage.getItem(FS_AUTO_KEY) === "1"; } catch (e) {}
+    $("fs-auto").checked = on;
+    if (on) fsAutoTimer = setInterval(fsAutoTick, 2000);
+  }
+
   function initFsButtons() {
+    [["fs-autosave", "repairdesk.fs.autosave", true], ["fs-autobackup", "repairdesk.fs.autobackup", false]].forEach(function(c) {
+      var box = $(c[0]);
+      box.checked = fsPref(c[1], c[2]);
+      box.addEventListener("change", function() {
+        try { localStorage.setItem(c[1], box.checked ? "1" : "0"); } catch (e) {}
+        if (c[0] === "fs-autosave" && box.checked && fsDir && fsMeta().dirty) fsQueueWrite();
+        if (c[0] === "fs-autobackup" && box.checked) fsSetMeta({ lastBackup: 0 });
+      });
+    });
+    $("fs-auto").addEventListener("change", function() {
+      try { localStorage.setItem(FS_AUTO_KEY, this.checked ? "1" : "0"); } catch (e) {}
+      fsAutoApply();
+    });
+    fsAutoApply();
     $("fs-choose").addEventListener("click", fsChoose);
     $("fs-now").addEventListener("click", function() {
       fsWrite().then(function(ok) { if (ok) toast("Saved to " + fsDir.name); });
