@@ -1786,7 +1786,8 @@ label.chk.bad input { accent-color: var(--danger); }
       <button class="btn small" type="button" id="fs-now" hidden>Save now</button>
       <button class="btn small danger" type="button" id="fs-off" hidden>Disconnect folder</button>
     </div>
-    <label class="note" style="display:flex;gap:8px;align-items:center;margin:10px 0 0"><input type="checkbox" id="fs-autosave"> Auto save: save to the data folder 5 seconds after a change is found (if off, use Save now)</label>
+    <label class="note" style="display:flex;gap:8px;align-items:center;margin:10px 0 0"><input type="checkbox" id="fs-tabs"> Auto refresh browser tabs every 5 seconds (other open tabs show the latest changes)</label>
+    <label class="note" style="display:flex;gap:8px;align-items:center;margin:6px 0 0"><input type="checkbox" id="fs-autosave"> Auto save: save to the data folder 5 seconds after a change is found (if off, use Save now)</label>
     <label class="note" style="display:flex;gap:8px;align-items:center;margin:6px 0 0"><input type="checkbox" id="fs-autobackup"> Auto backup: keep dated copies in the Backups folder inside the data folder (at most one every 30 minutes, newest 30 kept)</label>
     <label class="note" style="display:flex;gap:8px;align-items:center;margin:6px 0 0"><input type="checkbox" id="fs-auto"> Auto refresh data every 2 seconds (shows changes made from another window or computer)</label>
     <p class="note" style="margin:10px 0 0">Choose a folder such as <b>D:\RepairDeskData</b>. The app reads its data from <b>RepairDesk-Data.json</b> in that folder and saves every change there. To move your data, copy that file to the new folder and choose it. Use it from one computer at a time. The license stays outside this folder. Works in Chrome and Edge on a computer.</p>
@@ -2840,10 +2841,12 @@ label.chk.bad input { accent-color: var(--danger); }
   var DBKEY = "repairdesk.web.db.v1";
   var dbState = { jobs: [], dealers: [], shop: { name: "Sangam Computers Belgaum", phone: "", address: "" }, users: [], contacts: [], suppliers: [], invoices: [], ics: [], purchases: [], docTheme: "default", theme: "auto", licenseKey: "" };
 
+  var tabRaw = null;
+
   function syncDesktopState(patch) {
     var cached = true;
     Object.keys(patch || {}).forEach(function(k) { dbState[k] = patch[k]; });
-    try { localStorage.setItem(DBKEY, JSON.stringify(dbState)); } catch (e) { cached = false; }
+    try { tabRaw = JSON.stringify(dbState); localStorage.setItem(DBKEY, tabRaw); } catch (e) { cached = false; }
     var dataChanged = Object.keys(patch || {}).some(function(k) { return k !== "licenseKey"; });
     if (fsDir && dataChanged) {
       fsSeq++;
@@ -2859,13 +2862,14 @@ label.chk.bad input { accent-color: var(--danger); }
       var data = null;
       try {
         var raw = localStorage.getItem(DBKEY);
+        tabRaw = raw;
         if (raw) data = JSON.parse(raw);
       } catch (e) {}
       if (fsData) {
         fsData.licenseKey = (data && data.licenseKey) || "";
         data = fsData;
         fsData = null;
-        try { localStorage.setItem(DBKEY, JSON.stringify(data)); } catch (e3) {}
+        try { tabRaw = JSON.stringify(data); localStorage.setItem(DBKEY, tabRaw); } catch (e3) {}
       }
       if (!data || typeof data !== "object") data = {};
       jobs = Array.isArray(data.jobs) ? data.jobs : [];
@@ -9502,9 +9506,32 @@ label.chk.bad input { accent-color: var(--danger); }
         if (!d || seq !== fsSeq || fsTimer || d.savedAt === fsMeta().stamp) return;
         fsData = d;
         fsSetMeta({ stamp: d.savedAt, dirty: false });
-        return loadDesktopState().then(function() { render(); });
+        return loadDesktopState().then(function() { applyTheme(themeMode, false); fillShopForm(); render(); });
       });
     }).catch(function() {});
+  }
+
+  var tabTimer = null;
+  var TAB_KEY = "repairdesk.tabs.autorefresh";
+
+  // Every 5 seconds: pick up changes made in another browser tab (or in the data folder).
+  function tabTick() {
+    if (fsDir) { fsAutoTick(); return; }
+    if (!currentUser) return;
+    var a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== "fs-tabs") return;
+    if (document.querySelector("dialog[open]")) return;
+    var raw = null;
+    try { raw = localStorage.getItem(DBKEY); } catch (e) {}
+    if (raw && raw !== tabRaw) loadDesktopState().then(function() { applyTheme(themeMode, false); fillShopForm(); render(); });
+  }
+
+  function tabApply() {
+    clearInterval(tabTimer);
+    tabTimer = null;
+    var on = fsPref(TAB_KEY, false);
+    $("fs-tabs").checked = on;
+    if (on) tabTimer = setInterval(tabTick, 5000);
   }
 
   function fsAutoApply() {
@@ -9517,6 +9544,11 @@ label.chk.bad input { accent-color: var(--danger); }
   }
 
   function initFsButtons() {
+    $("fs-tabs").addEventListener("change", function() {
+      try { localStorage.setItem(TAB_KEY, this.checked ? "1" : "0"); } catch (e) {}
+      tabApply();
+    });
+    tabApply();
     [["fs-autosave", "repairdesk.fs.autosave", true], ["fs-autobackup", "repairdesk.fs.autobackup", false]].forEach(function(c) {
       var box = $(c[0]);
       box.checked = fsPref(c[1], c[2]);
