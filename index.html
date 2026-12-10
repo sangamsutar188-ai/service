@@ -2769,6 +2769,7 @@ body:has(#app-wrap:not([hidden])) {
         <select id="st-dealer" aria-label="Filter statement by dealer" style="flex:0 1 220px"></select>
         <select id="st-status" aria-label="Statement type" style="flex:0 1 240px">
           <option value="all">All statements</option>
+          <option value="paid">All payment received statement</option>
           <option value="delivered">Delivered statement</option>
           <option value="ready">Ready to pickup statement</option>
           <option value="credit">Delivered with credit</option>
@@ -2818,6 +2819,7 @@ body:has(#app-wrap:not([hidden])) {
         <button class="btn" type="button" id="dst-today">This week</button>
         <select id="dst-status" aria-label="Dealer statement type" style="flex:0 1 240px">
           <option value="all">All statements</option>
+          <option value="paid">All payment received statement</option>
           <option value="delivered">Delivered statement</option>
           <option value="ready">Ready to pickup statement</option>
           <option value="credit">Delivered with credit</option>
@@ -4800,7 +4802,7 @@ body:has(#app-wrap:not([hidden])) {
   function buildStatementCanvasSpec(d) {
     var name = shop.name || "Sangam Computers Belgaum";
     var sub = [shop.phone ? "Phone: " + shop.phone : "", shop.address || ""].filter(Boolean).join(" · ");
-    var title = stTitleWord() + (d.statusMode === "all" ? " All Jobs Statement" : " Payment Statement") + (d.scopeLabel ? " — " + d.scopeLabel : "");
+    var title = stTitleWord() + (d.statusMode === "paid" ? " All Payment Received Statement" : d.statusMode === "all" ? " All Jobs Statement" : " Payment Statement") + (d.scopeLabel ? " — " + d.scopeLabel : "");
     var summary = stDealerFilter === "all"
       ? [["Walk-in customers", money(d.walk)]].concat(Object.keys(d.byDealer).map(function(id) {
           return ["Dealer: " + dealerName(id), money(d.byDealer[id])];
@@ -4824,18 +4826,18 @@ body:has(#app-wrap:not([hidden])) {
       shopName: name,
       shopSub: sub,
       title: title,
-      period: stLabel(d.range) + " · " + d.rows.length + " job" + (d.rows.length === 1 ? "" : "s") + (d.statusMode === "all" ? "" : " delivered"),
+      period: stLabel(d.range) + " · " + d.rows.length + " job" + (d.rows.length === 1 ? "" : "s") + (d.statusMode === "all" || d.statusMode === "paid" ? "" : " delivered"),
       summary: summary,
       headers: ["Date", "Job No.", "Customer", "Device / Party", "Amount"],
       items: items,
-      footer: "Amount is the final amount, or the estimate if no final amount was entered."
+      footer: d.statusMode === "paid" ? "Amount is the money received on each job so far." : "Amount is the final amount, or the estimate if no final amount was entered."
     };
   }
 
   function buildDealerStatementCanvasSpec(d) {
     var name = shop.name || "Sangam Computers Belgaum";
     var sub = [shop.phone ? "Phone: " + shop.phone : "", shop.address || ""].filter(Boolean).join(" · ");
-    var title = dstTitleWord() + (d.statusMode === "all" ? " Dealer All Jobs Statement — " : " Dealer Statement — ") + d.scopeLabel;
+    var title = dstTitleWord() + (d.statusMode === "paid" ? " Dealer Payment Received Statement — " : d.statusMode === "all" ? " Dealer All Jobs Statement — " : " Dealer Statement — ") + d.scopeLabel;
     var summary = dstDealerPick === "all"
       ? Object.keys(d.byDealer).map(function(id) { return [dealerName(id), money(d.byDealer[id])]; })
       : [[d.scopeLabel, money(d.total)]];
@@ -4856,11 +4858,11 @@ body:has(#app-wrap:not([hidden])) {
       shopName: name,
       shopSub: sub,
       title: title,
-      period: dstLabel(d.range) + " · " + d.rows.length + " job" + (d.rows.length === 1 ? "" : "s") + (d.statusMode === "all" ? "" : " delivered"),
+      period: dstLabel(d.range) + " · " + d.rows.length + " job" + (d.rows.length === 1 ? "" : "s") + (d.statusMode === "all" || d.statusMode === "paid" ? "" : " delivered"),
       summary: summary,
       headers: ["Date", "Job No.", "Dealer / Customer", "Device", "Amount"],
       items: items,
-      footer: "Amount is the final amount, or the estimate if no final amount was entered."
+      footer: d.statusMode === "paid" ? "Amount is the money received on each job so far." : "Amount is the final amount, or the estimate if no final amount was entered."
     };
   }
 
@@ -8588,6 +8590,10 @@ body:has(#app-wrap:not([hidden])) {
     return statusLabel(j.status);
   }
 
+  function paidStatementDate(j) {
+    return (j.status === "delivered" && j.delivery) || j.received || "";
+  }
+
   function statementWorkStatus(j) {
     if (!j) return "—";
     if (j.workState === "unrepaired") return "Unrepaired";
@@ -8659,6 +8665,7 @@ body:has(#app-wrap:not([hidden])) {
   }
 
   function stStatementLabel() {
+    if (stStatusFilter === "paid") return "All Payment Received Statement";
     if (stStatusFilter === "all") return "All Jobs Statement";
     if (stStatusFilter === "ready") return "Ready to Pickup Statement";
     if (stStatusFilter === "credit") return "Delivered with Credit Statement";
@@ -8670,7 +8677,9 @@ body:has(#app-wrap:not([hidden])) {
     var r = stRange();
     var isReadyMode = stStatusFilter === "ready";
     var rows = jobs.filter(function(j) {
-      var matchSt = stStatusFilter === "all"
+      var matchSt = stStatusFilter === "paid"
+        ? Number(j.paid) > 0
+        : stStatusFilter === "all"
         ? (j.status === "ready" || j.status === "delivered" || isCreditDelivered(j))
         : stStatusFilter === "ready"
         ? (j.status === "ready")
@@ -8680,14 +8689,15 @@ body:has(#app-wrap:not([hidden])) {
             ? isUnrepairedDelivered(j)
             : (j.status === "delivered")));
       if (!matchSt || !stMatchesScope(j) || !stMatchesQuery(j)) return false;
-      if (j.status === "ready") {
+      if (j.status === "ready" && stStatusFilter !== "paid") {
         if (!stCustom()) return true;
         var rd = j.delivery || j.received || "";
         return rd >= r[0] && rd <= r[1];
       }
-      var d = j.delivery || j.received || "";
+      var d = stStatusFilter === "paid" ? paidStatementDate(j) : (j.delivery || j.received || "");
       return d >= r[0] && d <= r[1];
     }).map(function(j) {
+      if (stStatusFilter === "paid") return { j: j, date: paidStatementDate(j), amt: Number(j.paid) };
       var dt = j.status === "ready" ? (j.received || "") : (j.delivery || j.received);
       return { j: j, date: dt, amt: jobAmount(j) };
     }).sort(function(a, b) {
@@ -8734,7 +8744,7 @@ body:has(#app-wrap:not([hidden])) {
     var isCred = d.statusMode === "credit";
     var isUnrep = d.statusMode === "unrepaired_delivered";
 
-    $("st-title").textContent = d.statusMode === "all" ? "All statements" : isRdy ? "Ready to pickup statement" : (isCred ? "Delivered with credit statement" : (isUnrep ? "Delivered with unrepaired statement" : "Payment statement"));
+    $("st-title").textContent = d.statusMode === "paid" ? "All payment received statement" : d.statusMode === "all" ? "All statements" : isRdy ? "Ready to pickup statement" : (isCred ? "Delivered with credit statement" : (isUnrep ? "Delivered with unrepaired statement" : "Payment statement"));
     $("st-week").setAttribute("aria-pressed", String(week && !stCustom()));
     $("st-month").setAttribute("aria-pressed", String(!week && !stCustom()));
     if (document.activeElement !== $("st-from")) $("st-from").value = stFrom;
@@ -8755,8 +8765,8 @@ body:has(#app-wrap:not([hidden])) {
       ]));
     }
     var pendingCreditTotal = d.rows.reduce(function(sum, x) { return sum + rmPending(x.j); }, 0);
-    tile(d.statusMode === "all" ? "Total amount" : isRdy ? "Total ready to pickup" : (isCred ? "Total credit billed" : (isUnrep ? "Total amount" : "Total received")), money(d.total));
-    tile(d.statusMode === "all" ? "Total jobs" : isRdy ? "Jobs ready for pickup" : (isCred ? "Jobs on credit" : (isUnrep ? "Jobs delivered unrepaired" : "Jobs delivered")), String(d.rows.length));
+    tile(d.statusMode === "paid" ? "Total received" : d.statusMode === "all" ? "Total amount" : isRdy ? "Total ready to pickup" : (isCred ? "Total credit billed" : (isUnrep ? "Total amount" : "Total received")), money(d.total));
+    tile(d.statusMode === "paid" ? "Jobs with payment" : d.statusMode === "all" ? "Total jobs" : isRdy ? "Jobs ready for pickup" : (isCred ? "Jobs on credit" : (isUnrep ? "Jobs delivered unrepaired" : "Jobs delivered")), String(d.rows.length));
     if (isCred) tile("Pending credit balance", money(pendingCreditTotal));
     if (stDealerFilter === "all") {
       tile("Walk-in customers", money(d.walk));
@@ -8771,13 +8781,13 @@ body:has(#app-wrap:not([hidden])) {
     box.replaceChildren();
     if (!d.rows.length) {
       box.appendChild(el("div", { class: "empty" }, [
-        el("h3", { text: (d.statusMode === "all" ? "No ready or delivered jobs in this period" : isRdy ? "No jobs ready for pickup" : (isCred ? "No delivered-with-credit jobs in this period" : (isUnrep ? "No delivered-with-unrepaired jobs in this period" : "No delivered jobs in this period"))) + (d.scopeLabel ? " for " + d.scopeLabel : "") }),
+        el("h3", { text: (d.statusMode === "paid" ? "No payments received in this period" : d.statusMode === "all" ? "No ready or delivered jobs in this period" : isRdy ? "No jobs ready for pickup" : (isCred ? "No delivered-with-credit jobs in this period" : (isUnrep ? "No delivered-with-unrepaired jobs in this period" : "No delivered jobs in this period"))) + (d.scopeLabel ? " for " + d.scopeLabel : "") }),
         el("p", { text: isRdy ? "Jobs marked Ready for pickup appear here automatically." : "A job is counted on its delivery date once its status is Delivered." })
       ]));
     } else {
       var head = el("tr", {}, ["Date", "Job no.", "Laptop no.", "Customer", "Device", "Serial no.", "Dealer", "Delivery status", "Work done", "Payment status"].map(function(h) {
         return el("th", { text: h });
-      }).concat([el("th", { class: "num", text: "Amount" })]));
+      }).concat([el("th", { class: "num", text: d.statusMode === "paid" ? "Received" : "Amount" })]));
 
       var body = d.rows.map(function(x) {
         return el("tr", {}, [
@@ -8811,7 +8821,7 @@ body:has(#app-wrap:not([hidden])) {
     if (d.missing) {
       notes.push(d.missing + " job" + (d.missing === 1 ? " has" : "s have") + " no amount and is not in the total. Add a final amount or estimate to include it.");
     }
-    notes.push("Amount is the final amount, or the estimate if no final amount is entered.");
+    notes.push(d.statusMode === "paid" ? "Amount is the money received on each job so far." : "Amount is the final amount, or the estimate if no final amount is entered.");
     if (d.statusMode === "delivered" && d.ready) {
       notes.push(d.ready + " job" + (d.ready === 1 ? " is" : "s are") + " ready for pickup" + (d.readyAmt ? " (" + money(d.readyAmt) + ")" : "") + " — switch the filter to Ready to pickup statement to view and print them.");
     }
@@ -8837,8 +8847,8 @@ body:has(#app-wrap:not([hidden])) {
     var isCred = d.statusMode === "credit";
     var isUnrep = d.statusMode === "unrepaired_delivered";
     var title = (isRdy && !stCustom() ? "Ready to Pickup Statement" : (stTitleWord() + " " + d.stmtLabel)) + (d.scopeLabel ? " &mdash; " + esc(d.scopeLabel) : "");
-    var countWord = d.statusMode === "all" ? "(ready and delivered)" : isRdy ? "ready for pickup" : (isCred ? "delivered on credit" : (isUnrep ? "delivered unrepaired" : "delivered"));
-    var totLabel = d.statusMode === "all" ? "Total amount" : isRdy ? "Total ready to pickup" : (isCred ? "Total credit billed" : (isUnrep ? "Total amount" : "Total received"));
+    var countWord = d.statusMode === "paid" ? "with payment received" : d.statusMode === "all" ? "(ready and delivered)" : isRdy ? "ready for pickup" : (isCred ? "delivered on credit" : (isUnrep ? "delivered unrepaired" : "delivered"));
+    var totLabel = d.statusMode === "paid" ? "Total received" : d.statusMode === "all" ? "Total amount" : isRdy ? "Total ready to pickup" : (isCred ? "Total credit billed" : (isUnrep ? "Total amount" : "Total received"));
     var periodTxt = (isRdy && !stCustom()) ? "All ready-for-pickup jobs" : esc(stLabel(d.range));
 
     var rows = d.rows.map(function(x) {
@@ -8859,8 +8869,8 @@ body:has(#app-wrap:not([hidden])) {
       '<h2 style="font-family:Arial,sans-serif;font-size:15px;margin:14px 0 2px">' + title + '</h2>' +
       '<div style="color:#333;margin-bottom:10px">' + periodTxt + ' &middot; ' + d.rows.length + ' job' + (d.rows.length === 1 ? "" : "s") + ' ' + countWord + '</div>' +
       '<table class="a4-stmt-tbl a4-sumtbl">' + sum + '</table>' +
-      '<table class="a4-stmt-tbl"><thead><tr><th>Date</th><th>Job no.</th><th>Laptop no.</th><th>Customer</th><th>Device</th><th>Serial no.</th><th>Dealer</th><th>Delivery status</th><th>Work done</th><th>Payment status</th><th class="num">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<div style="color:#444;margin-top:10px">Amount is the final amount, or the estimate if no final amount was entered.' + (d.missing ? ' ' + d.missing + ' job(s) with no amount are not included.' : '') + '</div>' +
+      '<table class="a4-stmt-tbl"><thead><tr><th>Date</th><th>Job no.</th><th>Laptop no.</th><th>Customer</th><th>Device</th><th>Serial no.</th><th>Dealer</th><th>Delivery status</th><th>Work done</th><th>Payment status</th><th class="num">' + (d.statusMode === "paid" ? "Received" : "Amount") + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div style="color:#444;margin-top:10px">' + (d.statusMode === "paid" ? "Amount is the money received on each job so far." : "Amount is the final amount, or the estimate if no final amount was entered.") + '' + (d.missing ? ' ' + d.missing + ' job(s) with no amount are not included.' : '') + '</div>' +
       '</div>';
   }
 
@@ -8873,7 +8883,7 @@ body:has(#app-wrap:not([hidden])) {
   function openStatementModal(autoDownload) {
     var d = stData();
     var isRdy = d.statusMode === "ready";
-    var prefix = d.statusMode === "all" ? "all-statement-" : isRdy ? "ready-to-pickup-statement-" : (d.statusMode === "credit" ? "delivered-credit-statement-" : (d.statusMode === "unrepaired_delivered" ? "delivered-unrepaired-statement-" : "payment-statement-"));
+    var prefix = d.statusMode === "paid" ? "payment-received-statement-" : d.statusMode === "all" ? "all-statement-" : isRdy ? "ready-to-pickup-statement-" : (d.statusMode === "credit" ? "delivered-credit-statement-" : (d.statusMode === "unrepaired_delivered" ? "delivered-unrepaired-statement-" : "payment-statement-"));
     var tag = (isRdy && !stCustom() ? "all" : stTagWord()) + stSlug() + (isRdy && !stCustom() ? "" : "-" + rangeTag(d.range));
     var title = (isRdy && !stCustom() ? "Ready to Pickup Statement" : (stTitleWord() + " " + d.stmtLabel)) + (d.scopeLabel ? " - " + d.scopeLabel : "") + (isRdy && !stCustom() ? "" : " (" + stLabel(d.range) + ")");
     var inner = buildStatementInnerHtml(d);
@@ -8896,7 +8906,7 @@ body:has(#app-wrap:not([hidden])) {
   function exportStatementCsv() {
     var d = stData();
     var isRdy = d.statusMode === "ready";
-    var prefix = d.statusMode === "all" ? "all-statement-" : isRdy ? "ready-to-pickup-statement-" : (d.statusMode === "credit" ? "delivered-credit-statement-" : (d.statusMode === "unrepaired_delivered" ? "delivered-unrepaired-statement-" : "payment-statement-"));
+    var prefix = d.statusMode === "paid" ? "payment-received-statement-" : d.statusMode === "all" ? "all-statement-" : isRdy ? "ready-to-pickup-statement-" : (d.statusMode === "credit" ? "delivered-credit-statement-" : (d.statusMode === "unrepaired_delivered" ? "delivered-unrepaired-statement-" : "payment-statement-"));
     var tag = (isRdy && !stCustom() ? "all" : stTagWord()) + stSlug() + (isRdy && !stCustom() ? "" : "-" + rangeTag(d.range));
     var head = ["Date", "Job no", "Laptop no", "Customer", "Mobile", "Device", "Serial no", "Dealer", "Delivery status", "Work done", "Payment status", "Amount"];
     var lines = d.rows.map(function(x) {
@@ -8976,6 +8986,7 @@ body:has(#app-wrap:not([hidden])) {
   }
 
   function dstStatementLabel() {
+    if (dstStatusFilter === "paid") return "Dealer All Payment Received Statement";
     if (dstStatusFilter === "all") return "Dealer All Jobs Statement";
     if (dstStatusFilter === "ready") return "Dealer Ready to Pickup Statement";
     if (dstStatusFilter === "credit") return "Dealer Delivered with Credit Statement";
@@ -8986,7 +8997,9 @@ body:has(#app-wrap:not([hidden])) {
   function dstData() {
     var r = dstRange();
     var rows = jobs.filter(function(j) {
-      var matchSt = dstStatusFilter === "all"
+      var matchSt = dstStatusFilter === "paid"
+        ? Number(j.paid) > 0
+        : dstStatusFilter === "all"
         ? (j.status === "ready" || j.status === "delivered" || isCreditDelivered(j))
         : dstStatusFilter === "ready"
         ? (j.status === "ready")
@@ -8996,14 +9009,15 @@ body:has(#app-wrap:not([hidden])) {
             ? isUnrepairedDelivered(j)
             : (j.status === "delivered")));
       if (!matchSt || !dstMatchesDealer(j) || !dstMatchesQuery(j)) return false;
-      if (j.status === "ready") {
+      if (j.status === "ready" && dstStatusFilter !== "paid") {
         if (!dstCustom()) return true;
         var rd = j.delivery || j.received || "";
         return rd >= r[0] && rd <= r[1];
       }
-      var d = j.delivery || j.received || "";
+      var d = dstStatusFilter === "paid" ? paidStatementDate(j) : (j.delivery || j.received || "");
       return d >= r[0] && d <= r[1];
     }).map(function(j) {
+      if (dstStatusFilter === "paid") return { j: j, date: paidStatementDate(j), amt: Number(j.paid) };
       var dt = j.status === "ready" ? (j.received || "") : (j.delivery || j.received);
       return { j: j, date: dt, amt: jobAmount(j) };
     }).sort(function(a, b) {
@@ -9050,7 +9064,7 @@ body:has(#app-wrap:not([hidden])) {
     var isCred = d.statusMode === "credit";
     var isUnrep = d.statusMode === "unrepaired_delivered";
 
-    $("dst-title").textContent = d.statusMode === "all" ? "Dealer all statements" : isRdy ? "Dealer ready to pickup statement" : (isCred ? "Dealer delivered with credit statement" : (isUnrep ? "Dealer delivered with unrepaired statement" : "Dealer payment statement"));
+    $("dst-title").textContent = d.statusMode === "paid" ? "Dealer all payment received statement" : d.statusMode === "all" ? "Dealer all statements" : isRdy ? "Dealer ready to pickup statement" : (isCred ? "Dealer delivered with credit statement" : (isUnrep ? "Dealer delivered with unrepaired statement" : "Dealer payment statement"));
     $("dst-week").setAttribute("aria-pressed", String(week && !dstCustom()));
     $("dst-month").setAttribute("aria-pressed", String(!week && !dstCustom()));
     if (document.activeElement !== $("dst-from")) $("dst-from").value = dstFrom;
@@ -9071,8 +9085,8 @@ body:has(#app-wrap:not([hidden])) {
       ]));
     }
     var dealerPendingCredit = d.rows.reduce(function(sum, x) { return sum + rmPending(x.j); }, 0);
-    tile(d.statusMode === "all" ? "Dealer total amount" : isRdy ? "Dealer ready to pickup" : (isCred ? "Dealer credit billed" : (isUnrep ? "Dealer total amount" : "Dealer total received")), money(d.total));
-    tile(d.statusMode === "all" ? "Total dealer jobs" : isRdy ? "Jobs ready for pickup" : (isCred ? "Dealer jobs on credit" : (isUnrep ? "Dealer jobs unrepaired" : "Jobs delivered")), String(d.rows.length));
+    tile(d.statusMode === "paid" ? "Dealer total received" : d.statusMode === "all" ? "Dealer total amount" : isRdy ? "Dealer ready to pickup" : (isCred ? "Dealer credit billed" : (isUnrep ? "Dealer total amount" : "Dealer total received")), money(d.total));
+    tile(d.statusMode === "paid" ? "Dealer jobs with payment" : d.statusMode === "all" ? "Total dealer jobs" : isRdy ? "Jobs ready for pickup" : (isCred ? "Dealer jobs on credit" : (isUnrep ? "Dealer jobs unrepaired" : "Jobs delivered")), String(d.rows.length));
     if (isCred) tile("Pending credit balance", money(dealerPendingCredit));
     tile("Open dealer jobs", String(d.openCount));
     if (dstDealerPick === "all") {
@@ -9092,13 +9106,13 @@ body:has(#app-wrap:not([hidden])) {
       ]));
     } else if (!d.rows.length) {
       box.appendChild(el("div", { class: "empty" }, [
-        el("h3", { text: d.statusMode === "all" ? "No ready or delivered dealer jobs in this period" : isRdy ? "No ready-for-pickup dealer jobs" : (isCred ? "No delivered-with-credit dealer jobs in this period" : (isUnrep ? "No delivered-with-unrepaired dealer jobs in this period" : "No delivered dealer jobs in this period")) }),
+        el("h3", { text: d.statusMode === "paid" ? "No dealer payments received in this period" : d.statusMode === "all" ? "No ready or delivered dealer jobs in this period" : isRdy ? "No ready-for-pickup dealer jobs" : (isCred ? "No delivered-with-credit dealer jobs in this period" : (isUnrep ? "No delivered-with-unrepaired dealer jobs in this period" : "No delivered dealer jobs in this period")) }),
         el("p", { text: isRdy ? "Dealer jobs marked Ready for pickup appear here automatically." : "A dealer job is counted on its delivery date once its status is Delivered." })
       ]));
     } else {
       var head = el("tr", {}, ["Date", "Job no.", "Laptop no.", "Dealer", "Customer", "Device", "Serial no.", "Delivery status", "Work done", "Payment status"].map(function(h) {
         return el("th", { text: h });
-      }).concat([el("th", { class: "num", text: "Amount" })]));
+      }).concat([el("th", { class: "num", text: d.statusMode === "paid" ? "Received" : "Amount" })]));
 
       var body = d.rows.map(function(x) {
         return el("tr", {}, [
@@ -9132,7 +9146,7 @@ body:has(#app-wrap:not([hidden])) {
     if (d.missing) {
       notes.push(d.missing + " dealer job" + (d.missing === 1 ? " has" : "s have") + " no amount and is not in the total.");
     }
-    notes.push("Amount is the final amount, or the estimate if no final amount is entered.");
+    notes.push(d.statusMode === "paid" ? "Amount is the money received on each job so far." : "Amount is the final amount, or the estimate if no final amount is entered.");
     if (d.statusMode === "delivered" && d.ready) {
       notes.push(d.ready + " dealer job" + (d.ready === 1 ? " is" : "s are") + " ready for pickup" + (d.readyAmt ? " (" + money(d.readyAmt) + ")" : "") + " — switch the filter to Ready to pickup statement to view and print them.");
     }
@@ -9160,8 +9174,8 @@ body:has(#app-wrap:not([hidden])) {
     var title = (isRdy && !dstCustom() ? "Dealer Ready to Pickup Statement" : (dstTitleWord() + " " + d.stmtLabel)) + " &mdash; " + esc(d.scopeLabel);
     var dealerObj = dstDealerPick !== "all" ? dealers.find(function(x) { return x.id === dstDealerPick; }) : null;
     var dealerMeta = dealerObj ? [dealerObj.mobile ? "Mobile: " + fmtMobile(dealerObj.mobile) : "", dealerObj.place || ""].filter(Boolean).join(" &middot; ") : "";
-    var countWord = d.statusMode === "all" ? "(ready and delivered)" : isRdy ? "ready for pickup" : (isCred ? "delivered on credit" : (isUnrep ? "delivered unrepaired" : "delivered"));
-    var totLabel = d.statusMode === "all" ? "Total dealer amount" : isRdy ? "Total dealer ready to pickup" : (isCred ? "Total dealer credit billed" : "Total dealer amount");
+    var countWord = d.statusMode === "paid" ? "with payment received" : d.statusMode === "all" ? "(ready and delivered)" : isRdy ? "ready for pickup" : (isCred ? "delivered on credit" : (isUnrep ? "delivered unrepaired" : "delivered"));
+    var totLabel = d.statusMode === "paid" ? "Total dealer received" : d.statusMode === "all" ? "Total dealer amount" : isRdy ? "Total dealer ready to pickup" : (isCred ? "Total dealer credit billed" : "Total dealer amount");
     var periodTxt = (isRdy && !dstCustom()) ? "All ready-for-pickup dealer jobs" : esc(dstLabel(d.range));
 
     var rows = d.rows.map(function(x) {
@@ -9182,8 +9196,8 @@ body:has(#app-wrap:not([hidden])) {
       (dealerMeta ? '<div style="color:#333;font-size:12px;margin-bottom:2px">' + dealerMeta + '</div>' : '') +
       '<div style="color:#333;margin-bottom:10px">' + periodTxt + ' &middot; ' + d.rows.length + ' job' + (d.rows.length === 1 ? "" : "s") + ' ' + countWord + '</div>' +
       '<table class="a4-stmt-tbl a4-sumtbl">' + sum + '</table>' +
-      '<table class="a4-stmt-tbl"><thead><tr><th>Date</th><th>Job no.</th><th>Laptop no.</th><th>Dealer</th><th>Customer</th><th>Device</th><th>Serial no.</th><th>Delivery status</th><th>Work done</th><th>Payment status</th><th class="num">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<div style="color:#444;margin-top:10px">Amount is the final amount, or the estimate if no final amount was entered.' + (d.missing ? ' ' + d.missing + ' job(s) with no amount are not included.' : '') + '</div>' +
+      '<table class="a4-stmt-tbl"><thead><tr><th>Date</th><th>Job no.</th><th>Laptop no.</th><th>Dealer</th><th>Customer</th><th>Device</th><th>Serial no.</th><th>Delivery status</th><th>Work done</th><th>Payment status</th><th class="num">' + (d.statusMode === "paid" ? "Received" : "Amount") + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div style="color:#444;margin-top:10px">' + (d.statusMode === "paid" ? "Amount is the money received on each job so far." : "Amount is the final amount, or the estimate if no final amount was entered.") + '' + (d.missing ? ' ' + d.missing + ' job(s) with no amount are not included.' : '') + '</div>' +
       '</div>';
   }
 
@@ -9195,7 +9209,7 @@ body:has(#app-wrap:not([hidden])) {
   function openDealerStatementModal(autoDownload) {
     var d = dstData();
     var isRdy = d.statusMode === "ready";
-    var prefix = d.statusMode === "all" ? "dealer-all-statement-" : isRdy ? "dealer-ready-to-pickup-statement-" : (d.statusMode === "credit" ? "dealer-delivered-credit-statement-" : (d.statusMode === "unrepaired_delivered" ? "dealer-delivered-unrepaired-statement-" : "dealer-statement-"));
+    var prefix = d.statusMode === "paid" ? "dealer-payment-received-statement-" : d.statusMode === "all" ? "dealer-all-statement-" : isRdy ? "dealer-ready-to-pickup-statement-" : (d.statusMode === "credit" ? "dealer-delivered-credit-statement-" : (d.statusMode === "unrepaired_delivered" ? "dealer-delivered-unrepaired-statement-" : "dealer-statement-"));
     var tag = (isRdy && !dstCustom() ? "all" : dstTagWord()) + dstSlug() + (isRdy && !dstCustom() ? "" : "-" + rangeTag(d.range));
     var title = (isRdy && !dstCustom() ? "Dealer Ready to Pickup Statement" : (dstTitleWord() + " " + d.stmtLabel)) + " - " + d.scopeLabel + (isRdy && !dstCustom() ? "" : " (" + dstLabel(d.range) + ")");
     var inner = buildDealerStatementInnerHtml(d);
@@ -9218,7 +9232,7 @@ body:has(#app-wrap:not([hidden])) {
   function exportDealerStatementCsv() {
     var d = dstData();
     var isRdy = d.statusMode === "ready";
-    var prefix = d.statusMode === "all" ? "dealer-all-statement-" : isRdy ? "dealer-ready-to-pickup-statement-" : (d.statusMode === "credit" ? "dealer-delivered-credit-statement-" : (d.statusMode === "unrepaired_delivered" ? "dealer-delivered-unrepaired-statement-" : "dealer-statement-"));
+    var prefix = d.statusMode === "paid" ? "dealer-payment-received-statement-" : d.statusMode === "all" ? "dealer-all-statement-" : isRdy ? "dealer-ready-to-pickup-statement-" : (d.statusMode === "credit" ? "dealer-delivered-credit-statement-" : (d.statusMode === "unrepaired_delivered" ? "dealer-delivered-unrepaired-statement-" : "dealer-statement-"));
     var tag = (isRdy && !dstCustom() ? "all" : dstTagWord()) + dstSlug() + (isRdy && !dstCustom() ? "" : "-" + rangeTag(d.range));
     var head = ["Date", "Job no", "Laptop no", "Dealer", "Customer", "Mobile", "Device", "Serial no", "Delivery status", "Work done", "Payment status", "Amount"];
     var lines = d.rows.map(function(x) {
@@ -9756,8 +9770,8 @@ body:has(#app-wrap:not([hidden])) {
       "live-bar-jobs": "Active queue: " + openJobs + " open · " + readyJobs + " ready for pickup · Total " + jobs.length + " cards",
       "live-bar-walkin": "Customer directory: " + walkList.length + " walk-in profiles · Instant repeat job-card lookup",
       "live-bar-dealer": "Dealer bench: " + dealers.length + " registered dealers · " + dealerOpen + " active dealer repairs",
-      "live-bar-stmt": "Ledger feed (" + stLabel(st.range) + "): " + st.rows.length + (st.statusMode === "all" ? " jobs · " : " delivered · ") + money(st.total),
-      "live-bar-dstmt": "Dealer ledger (" + dstLabel(dst.range) + "): " + dst.rows.length + (dst.statusMode === "all" ? " jobs · " : " delivered · ") + money(dst.total)
+      "live-bar-stmt": "Ledger feed (" + stLabel(st.range) + "): " + st.rows.length + (st.statusMode === "paid" ? " paid · " : st.statusMode === "all" ? " jobs · " : " delivered · ") + money(st.total),
+      "live-bar-dstmt": "Dealer ledger (" + dstLabel(dst.range) + "): " + dst.rows.length + (dst.statusMode === "paid" ? " paid · " : dst.statusMode === "all" ? " jobs · " : " delivered · ") + money(dst.total)
     };
 
     Object.keys(specs).forEach(function(id) {
@@ -10691,7 +10705,7 @@ body:has(#app-wrap:not([hidden])) {
     if ($("st-status")) {
       $("st-status").addEventListener("change", function() {
         var v = $("st-status").value;
-        stStatusFilter = (v === "all" || v === "ready" || v === "credit" || v === "unrepaired_delivered") ? v : "delivered";
+        stStatusFilter = (v === "paid" || v === "all" || v === "ready" || v === "credit" || v === "unrepaired_delivered") ? v : "delivered";
         renderStatement();
       });
     }
@@ -10699,12 +10713,12 @@ body:has(#app-wrap:not([hidden])) {
     $("st-pdf").addEventListener("click", function() {
       var d = stData();
       var tag = stTagWord() + stSlug() + "-" + rangeTag(d.range);
-      saveSpecAsPdf((stStatusFilter === "all" ? "all-statement-" : "payment-statement-") + tag + ".pdf", buildFullStandaloneHtml("Payment statement", buildStatementInnerHtml(d)));
+      saveSpecAsPdf((stStatusFilter === "paid" ? "payment-received-statement-" : stStatusFilter === "all" ? "all-statement-" : "payment-statement-") + tag + ".pdf", buildFullStandaloneHtml("Payment statement", buildStatementInnerHtml(d)));
     });
     $("st-share").addEventListener("click", function() {
       var d = stData();
       var tag = stTagWord() + stSlug() + "-" + rangeTag(d.range);
-      shareSpec((stStatusFilter === "all" ? "all-statement-" : "payment-statement-") + tag + ".pdf", buildFullStandaloneHtml("Payment statement", buildStatementInnerHtml(d)), "Payment statement", "");
+      shareSpec((stStatusFilter === "paid" ? "payment-received-statement-" : stStatusFilter === "all" ? "all-statement-" : "payment-statement-") + tag + ".pdf", buildFullStandaloneHtml("Payment statement", buildStatementInnerHtml(d)), "Payment statement", "");
     });
     $("st-download").addEventListener("click", function() { openStatementModal(true); });
     $("st-csv").addEventListener("click", exportStatementCsv);
@@ -10731,7 +10745,7 @@ body:has(#app-wrap:not([hidden])) {
     if ($("dst-status")) {
       $("dst-status").addEventListener("change", function() {
         var v = $("dst-status").value;
-        dstStatusFilter = (v === "all" || v === "ready" || v === "credit" || v === "unrepaired_delivered") ? v : "delivered";
+        dstStatusFilter = (v === "paid" || v === "all" || v === "ready" || v === "credit" || v === "unrepaired_delivered") ? v : "delivered";
         renderDealerStatement();
       });
     }
@@ -10739,12 +10753,12 @@ body:has(#app-wrap:not([hidden])) {
     $("dst-pdf").addEventListener("click", function() {
       var d = dstData();
       var tag = dstTagWord() + dstSlug() + "-" + rangeTag(d.range);
-      saveSpecAsPdf((dstStatusFilter === "all" ? "dealer-all-statement-" : "dealer-statement-") + tag + ".pdf", buildFullStandaloneHtml("Dealer statement", buildDealerStatementInnerHtml(d)));
+      saveSpecAsPdf((dstStatusFilter === "paid" ? "dealer-payment-received-statement-" : dstStatusFilter === "all" ? "dealer-all-statement-" : "dealer-statement-") + tag + ".pdf", buildFullStandaloneHtml("Dealer statement", buildDealerStatementInnerHtml(d)));
     });
     $("dst-share").addEventListener("click", function() {
       var d = dstData();
       var tag = dstTagWord() + dstSlug() + "-" + rangeTag(d.range);
-      shareSpec((dstStatusFilter === "all" ? "dealer-all-statement-" : "dealer-statement-") + tag + ".pdf", buildFullStandaloneHtml("Dealer statement", buildDealerStatementInnerHtml(d)), "Dealer statement", "");
+      shareSpec((dstStatusFilter === "paid" ? "dealer-payment-received-statement-" : dstStatusFilter === "all" ? "dealer-all-statement-" : "dealer-statement-") + tag + ".pdf", buildFullStandaloneHtml("Dealer statement", buildDealerStatementInnerHtml(d)), "Dealer statement", "");
     });
     $("dst-download").addEventListener("click", function() { openDealerStatementModal(true); });
     $("dst-csv").addEventListener("click", exportDealerStatementCsv);
