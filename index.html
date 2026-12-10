@@ -828,6 +828,33 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 .panel:hover { border-color: var(--accent); }
 .job { transition: background-color 0.15s ease, transform 0.15s ease; border-radius: 8px; }
 .job:hover { background: var(--surface-2); }
+.job.delivered-locked {
+  background: #F1F5F9;
+  color: #475569;
+  border-color: #CBD5E1;
+  border-radius: 10px;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+.job.delivered-locked:hover {
+  background: #E2E8F0;
+}
+.job.delivered-locked .job-status:disabled,
+.job.delivered-locked .work-locked-box input:disabled,
+.job.delivered-locked .work-locked-box select:disabled,
+.job.delivered-locked .card-final:disabled {
+  background-color: #E2E8F0;
+  color: #64748B;
+  border-color: #CBD5E1;
+  cursor: not-allowed;
+  opacity: 0.92;
+}
+.job.delivered-locked .work-locked-box {
+  background: #E2E8F0;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  padding: 6px 8px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .app-live-bg, .hero-banner::before, .live-dot, .tab[aria-selected="true"] svg, .tab[aria-selected="true"] .tab-live-dot, .tab[aria-selected="true"]::after, .tab-live-bar .live-tag .dot, #pane-jobs:not([hidden]), #pane-walkin:not([hidden]), #pane-dealer:not([hidden]), #pane-stmt:not([hidden]), #pane-dstmt:not([hidden]), .pcb-pulse, .pcb-pulse-2, .scope-live, .led-live, .led-live-fast, .station-float, .cpu-pulse {
@@ -1334,6 +1361,25 @@ label.chk.bad input { accent-color: var(--danger); }
 .tile:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: var(--shadow-sm); }
 .chip { transition: transform 0.14s ease, border-color 0.12s, background-color 0.12s, color 0.12s; }
 .chip:hover { transform: translateY(-1px); }
+.hero-banner .chip[data-status="delivered"],
+.chip[data-status="delivered"] {
+  background: #E2E8F0;
+  color: #1E293B;
+  border-color: #CBD5E1;
+}
+.hero-banner .chip[data-status="delivered"]:hover,
+.chip[data-status="delivered"]:hover {
+  background: #CBD5E1;
+  color: #0F172A;
+  border-color: #94A3B8;
+}
+.hero-banner .chip[data-status="delivered"][aria-pressed="true"],
+.chip[data-status="delivered"][aria-pressed="true"] {
+  background: #CBD5E1;
+  color: #0F172A;
+  border-color: #64748B;
+  box-shadow: inset 0 0 0 1px #64748B;
+}
 
 /* ---------- Login screen follows the selected theme ---------- */
 .auth-screen {
@@ -4149,8 +4195,13 @@ body:has(#app-wrap:not([hidden])) {
       return;
     }
 
+    if (Array.isArray(dbState.users) && dbState.users.length) {
+      users = dbState.users;
+    }
+
     var match = users.find(function(u) {
-      return u.username.toLowerCase() === uname && u.password === pass;
+      return String(u.username || "").trim().toLowerCase() === uname &&
+        (u.password === pass || String(u.password || "").trim() === pass.trim());
     });
 
     if (!match) {
@@ -4535,6 +4586,29 @@ body:has(#app-wrap:not([hidden])) {
     $("chk-out-box").open = false;
   }
 
+  function isDeliveredJob(j) {
+    return !!(j && (j.status === "delivered" || j.status === "credit" || j.status === "unrepaired_delivered"));
+  }
+
+  function requestEditJob(j) {
+    if (!j) return;
+    if (isDeliveredJob(j)) {
+      openPasswordGate({
+        title: "Admin password required",
+        desc: "Job card " + j.jobNo + " is already delivered and locked for editing. Enter an admin password to unlock and edit it.",
+        button: "Unlock & Edit",
+        placeholder: "Enter admin password",
+        adminOnly: true,
+        ok: function() {
+          startEdit(j);
+          toast("Unlocked delivered job card " + j.jobNo + " for editing");
+        }
+      });
+      return;
+    }
+    startEdit(j);
+  }
+
   function startEdit(j) {
     editingId = j.id;
     fillDealerSelect();
@@ -4768,6 +4842,7 @@ body:has(#app-wrap:not([hidden])) {
       box.appendChild(el("button", {
         class: "chip",
         type: "button",
+        "data-status": p[0],
         "aria-pressed": String(filter === p[0]),
         onclick: function() { syncStatusState(p[0], true); }
       }, [
@@ -5572,6 +5647,8 @@ body:has(#app-wrap:not([hidden])) {
 
   /* ---------- Password-Protected Deletion Modal ---------- */
   function setDeleteModalLabels(invoice) {
+    var lbl = document.querySelector('label[for="del-pw-input"]');
+    if (lbl) lbl.textContent = "Enter Password to Delete";
     $("del-pw-title").textContent = invoice ? "Confirm Invoice Deletion" : "Confirm Job Card Deletion";
     $("del-pw-submit").textContent = invoice ? "Delete Invoice" : "Delete Job Card";
     $("del-pw-input").placeholder = invoice ? "Enter admin password" : "Enter user or admin password";
@@ -5581,6 +5658,10 @@ body:has(#app-wrap:not([hidden])) {
     jobToDelete = null;
     invoiceToDelete = null;
     pwGate = cfg;
+    var lbl = document.querySelector('label[for="del-pw-input"]');
+    if (lbl) {
+      lbl.textContent = cfg.label || (/edit|unlock/i.test(String(cfg.title || "") + " " + String(cfg.button || "")) ? "Enter Password to Edit" : "Enter Password to Delete");
+    }
     $("del-pw-title").textContent = cfg.title;
     $("del-pw-submit").textContent = cfg.button;
     $("del-pw-input").placeholder = cfg.placeholder;
@@ -5625,6 +5706,8 @@ body:has(#app-wrap:not([hidden])) {
     jobToDelete = null;
     invoiceToDelete = null;
     pwGate = null;
+    var lbl = document.querySelector('label[for="del-pw-input"]');
+    if (lbl) lbl.textContent = "Enter Password to Delete";
     $("del-pw-modal").hidden = true;
     $("del-pw-input").value = "";
     $("del-pw-err").textContent = "";
@@ -5655,7 +5738,7 @@ body:has(#app-wrap:not([hidden])) {
       "aria-label": "Final amount for " + j.jobNo,
       style: "width:100%;max-width:160px;padding:4px 8px"
     });
-    input.disabled = j.workState === "unrepaired";
+    input.disabled = (j.workState === "unrepaired") || isDeliveredJob(j);
     input.addEventListener("change", function() {
       var v = input.value.trim();
       if (input.validity.badInput || Number(v) < 0) {
@@ -5967,12 +6050,31 @@ body:has(#app-wrap:not([hidden])) {
 
   function jobRow(j) {
     var late = j.delivery && j.delivery < today() && j.status !== "ready" && j.status !== "delivered";
+    var locked = isDeliveredJob(j);
     var sel = el("select", { class: "job-status", "aria-label": "Status of " + j.jobNo });
+    if (locked) sel.disabled = true;
     STATUS_DROPDOWN_ORDER.forEach(function(p) {
       sel.appendChild(el("option", { value: p[0], text: p[1] }));
     });
     sel.value = (j.status === "delivered" && j.workState === "unrepaired") ? "unrepaired_delivered" : ((j.status === "delivered" && j.credit) ? "credit" : j.status);
     sel.addEventListener("change", function() {
+      var prevVal = (j.status === "delivered" && j.workState === "unrepaired") ? "unrepaired_delivered" : ((j.status === "delivered" && j.credit) ? "credit" : j.status);
+      var nextVal = sel.value;
+      if (isDeliveredJob(j) && nextVal !== prevVal) {
+        sel.value = prevVal;
+        openPasswordGate({
+          title: "Admin password required",
+          desc: "Job card " + j.jobNo + " is already delivered. Enter an admin password to change its status.",
+          button: "Unlock & Change Status",
+          placeholder: "Enter admin password",
+          adminOnly: true,
+          ok: function() {
+            sel.value = nextVal;
+            sel.dispatchEvent(new Event("change"));
+          }
+        });
+        return;
+      }
       if (sel.value === "credit") {
         j.status = "delivered";
         restoreFinal(j);
@@ -6060,7 +6162,7 @@ body:has(#app-wrap:not([hidden])) {
     }, [document.createTextNode("Delete")]);
 
     var acts = el("div", { class: "job-actions" }, [
-      el("button", { class: "btn small", type: "button", onclick: function() { startEdit(j); } }, [document.createTextNode("Edit")]),
+      el("button", { class: "btn small", type: "button", onclick: function() { requestEditJob(j); } }, [document.createTextNode((isDeliveredJob(j) ? "🔒 " : "") + "Edit")]),
       (rmPending(j) > 0 && (j.credit || j.status === "delivered")) ? el("button", { class: "btn small", type: "button", onclick: function() { receiveFullPayment(j); } }, [document.createTextNode("Payment received")]) : null,
       el("button", { class: "btn small primary", type: "button", onclick: function() { openSlipModal("receive", j); } }, [document.createTextNode("Receive slip")]),
       el("button", { class: "btn small primary", type: "button", onclick: function() { openSlipModal("ready", j); } }, [document.createTextNode("Ready slip")]),
@@ -6115,6 +6217,7 @@ body:has(#app-wrap:not([hidden])) {
       el("option", { value: "unrepaired", text: "Unrepaired Return" })
     ]);
     workStateSel.value = j.workState || "";
+    if (locked) workStateSel.disabled = true;
     workStateSel.addEventListener("change", function() {
       if (workStateSel.value !== "unrepaired") restoreFinal(j);
       j.workState = workStateSel.value;
@@ -6136,6 +6239,7 @@ body:has(#app-wrap:not([hidden])) {
       "aria-label": "Work done for " + j.jobNo,
       style: "flex:1 1 240px;padding:4px 8px;font-size:0.85rem"
     });
+    if (locked) workInput.disabled = true;
     function commitInlineWork() {
       var nextVal = workInput.value.trim();
       var prevVal = [j.work || "", j.workReason || ""].filter(Boolean).join(" — ");
@@ -6155,6 +6259,7 @@ body:has(#app-wrap:not([hidden])) {
     });
 
     var workBar = el("div", {
+      class: locked ? "work-locked-box" : "",
       style: "display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0"
     }, [
       el("span", { class: "note", text: "Work done:" }),
@@ -6165,7 +6270,7 @@ body:has(#app-wrap:not([hidden])) {
     kids.push(workBar);
     kids.push(acts);
 
-    return el("article", { class: "job" }, kids);
+    return el("article", { class: "job" + (isDeliveredJob(j) ? " delivered-locked" : "") }, kids);
   }
 
   function renderList() {
@@ -11084,12 +11189,19 @@ body:has(#app-wrap:not([hidden])) {
       ev.preventDefault();
       if (!jobToDelete && !invoiceToDelete && !pwGate) return;
       var pw = $("del-pw-input").value;
+      if (Array.isArray(dbState.users) && dbState.users.length) {
+        users = dbState.users;
+      }
+      function matchesPw(storedPw, enteredPw) {
+        if (storedPw == null) return false;
+        return storedPw === enteredPw || String(storedPw).trim() === String(enteredPw || "").trim();
+      }
       if (pwGate) {
         var gate = pwGate;
         var me = currentUser ? users.filter(function(u) { return u.id === currentUser.id; })[0] : null;
         var gateOk = gate.adminOnly
-          ? users.some(function(u) { return u.role === "admin" && u.password === pw; })
-          : !!(me ? me.password === pw : (currentUser && currentUser.password === pw));
+          ? users.some(function(u) { return String(u.role || "").toLowerCase() === "admin" && matchesPw(u.password, pw); })
+          : !!(me ? matchesPw(me.password, pw) : (currentUser && matchesPw(currentUser.password, pw)));
         if (!gateOk) {
           $("del-pw-err").textContent = gate.adminOnly ? "Incorrect admin password." : "Incorrect password.";
           $("del-pw-input").value = "";
@@ -11101,7 +11213,7 @@ body:has(#app-wrap:not([hidden])) {
         return;
       }
       if (invoiceToDelete) {
-        var isAdminPw = users.some(function(u) { return u.role === "admin" && u.password === pw; });
+        var isAdminPw = users.some(function(u) { return String(u.role || "").toLowerCase() === "admin" && matchesPw(u.password, pw); });
         if (!isAdminPw) {
           $("del-pw-err").textContent = "Incorrect admin password. Invoice was not deleted.";
           $("del-pw-input").value = "";
@@ -11116,7 +11228,7 @@ body:has(#app-wrap:not([hidden])) {
         toast("Deleted invoice " + delInv.no);
         return;
       }
-      var valid = (currentUser && currentUser.password === pw) || users.some(function(u) { return u.password === pw; });
+      var valid = (currentUser && matchesPw(currentUser.password, pw)) || users.some(function(u) { return matchesPw(u.password, pw); });
       if (!valid) {
         $("del-pw-err").textContent = "Incorrect password. Job card was not deleted.";
         $("del-pw-input").value = "";
