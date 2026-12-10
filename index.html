@@ -826,8 +826,70 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 .tab[aria-selected="true"] svg { color: #FFFFFF; animation: tabActiveGlow 2.4s ease-in-out infinite; }
 .panel { transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease; }
 .panel:hover { border-color: var(--accent); }
-.job { transition: background-color 0.15s ease, transform 0.15s ease; border-radius: 8px; }
+.job {
+  transition: background-color 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+  border-radius: 10px;
+  padding-left: 12px;
+  padding-right: 12px;
+  border: 1px solid transparent;
+}
 .job:hover { background: var(--surface-2); }
+.job[data-card-status="received"] {
+  background: #F3E8FF;
+  border-color: #D8B4FE;
+  color: #2E1065;
+}
+.job[data-card-status="received"]:hover {
+  background: #E9D5FF;
+}
+.job[data-card-status="diagnosing"] {
+  background: #FFEDD5;
+  border-color: #FDBA74;
+  color: #431407;
+}
+.job[data-card-status="diagnosing"]:hover {
+  background: #FED7AA;
+}
+.job[data-card-status="ready"] {
+  background: #DCFCE7;
+  border-color: #86EFAC;
+  color: #052E16;
+}
+.job[data-card-status="ready"]:hover {
+  background: #BBF7D0;
+}
+.job[data-card-status="parts"] {
+  background: #DBEAFE;
+  border-color: #93C5FD;
+  color: #172554;
+}
+.job[data-card-status="parts"]:hover {
+  background: #BFDBFE;
+}
+.job[data-card-status="credit"] {
+  background: #FEF9C3;
+  border-color: #FDE047;
+  color: #422006;
+}
+.job[data-card-status="credit"]:hover {
+  background: #FEF08A;
+}
+.job[data-card-status="delivered"] {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+  color: #475569;
+}
+.job[data-card-status="delivered"]:hover {
+  background: #E2E8F0;
+}
+.job[data-card-status="unrepaired_delivered"] {
+  background: #FEE2E2;
+  border-color: #FCA5A5;
+  color: #450A0A;
+}
+.job[data-card-status="unrepaired_delivered"]:hover {
+  background: #FECACA;
+}
 .job.delivered-locked {
   background: #F1F5F9;
   color: #475569;
@@ -838,6 +900,20 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 }
 .job.delivered-locked:hover {
   background: #E2E8F0;
+}
+.job[data-card-status="unrepaired_delivered"],
+.job.delivered-locked[data-card-status="unrepaired_delivered"] {
+  background: #FEE2E2;
+  border-color: #FCA5A5;
+  color: #450A0A;
+}
+.job[data-card-status="unrepaired_delivered"]:hover,
+.job.delivered-locked[data-card-status="unrepaired_delivered"]:hover {
+  background: #FECACA;
+}
+.job.delivered-locked[data-card-status="unrepaired_delivered"] .work-locked-box {
+  background: #FECACA;
+  border-color: #F87171;
 }
 .job.delivered-locked .job-status:disabled,
 .job.delivered-locked .work-locked-box input:disabled,
@@ -4587,7 +4663,10 @@ body:has(#app-wrap:not([hidden])) {
   }
 
   function isDeliveredJob(j) {
-    return !!(j && (j.status === "delivered" || j.status === "credit" || j.status === "unrepaired_delivered"));
+    if (!j) return false;
+    if (j.status === "credit") return false;
+    if (j.status === "delivered" && isCreditDelivered(j)) return false;
+    return !!(j.status === "delivered" || j.status === "unrepaired_delivered");
   }
 
   function requestEditJob(j) {
@@ -6270,7 +6349,13 @@ body:has(#app-wrap:not([hidden])) {
     kids.push(workBar);
     kids.push(acts);
 
-    return el("article", { class: "job" + (isDeliveredJob(j) ? " delivered-locked" : "") }, kids);
+    var cardStatusAttr = (j.status === "delivered" && j.workState === "unrepaired")
+      ? "unrepaired_delivered"
+      : ((j.status === "delivered" && isCreditDelivered(j)) ? "credit" : (j.status || "received"));
+    return el("article", {
+      class: "job" + (isDeliveredJob(j) ? " delivered-locked" : ""),
+      "data-card-status": cardStatusAttr
+    }, kids);
   }
 
   function renderList() {
