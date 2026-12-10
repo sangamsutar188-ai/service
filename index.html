@@ -5796,8 +5796,14 @@ body:has(#app-wrap:not([hidden])) {
     var p = rmPending(j);
     if (p <= 0) return;
     j.paid = (Number(j.paid) || 0) + p;
+    restoreFinal(j);
+    j.status = "delivered";
+    j.workState = j.workState || "repaired";
+    j.credit = false;
+    j.creditDue = "";
+    if (!j.delivery) j.delivery = today();
     saveJobs();
-    toast("Recorded " + money(p) + " for " + j.jobNo);
+    toast("Recorded " + money(p) + " for " + j.jobNo + " — marked Delivered");
     render();
   }
 
