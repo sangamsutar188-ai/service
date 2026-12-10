@@ -2912,6 +2912,7 @@ body:has(#app-wrap:not([hidden])) {
         <input id="rm-repeat" type="number" min="1" max="365" style="flex:0 1 80px" aria-label="Repeat reminder every this many days">
         <span class="note" style="margin:0">days</span>
         <label style="display:flex;align-items:center;gap:6px;font-weight:500;margin-left:8px"><input id="rm-ready" type="checkbox" style="width:auto"> Include ready-for-pickup jobs</label>
+        <select id="rm-dealer" aria-label="Choose dealer for payment reminders" style="flex:0 1 260px"></select>
         <select id="rm-view" aria-label="Which pending payments to show" style="flex:0 1 200px">
           <option value="due">Reminder due now</option>
           <option value="credit">Credit deliveries only</option>
@@ -9519,6 +9520,7 @@ body:has(#app-wrap:not([hidden])) {
   /* ---------- Payment reminders (dealers & customers) ---------- */
   var rmKind = "dealers";
   var rmView = "due";
+  var rmDealerPick = "all";
   var rmAutoToasted = false;
 
   function rmPending(j) {
@@ -9630,6 +9632,19 @@ body:has(#app-wrap:not([hidden])) {
     render();
   }
 
+  function fillRmDealerSelect(groups) {
+    var sel = $("rm-dealer");
+    sel.hidden = rmKind !== "dealers";
+    if (rmDealerPick !== "all" && !dealers.some(function(d) { return d.id === rmDealerPick; })) rmDealerPick = "all";
+    sel.replaceChildren();
+    sel.appendChild(el("option", { value: "all", text: "All dealers" }));
+    dealers.slice().sort(byName).forEach(function(d) {
+      var g = groups.find(function(x) { return x.key === d.id; });
+      sel.appendChild(el("option", { value: d.id, text: d.name + (g ? " — " + money(g.total) + " pending" + (g.dueJobs.length ? " (due)" : "") : " — nothing pending") }));
+    });
+    sel.value = rmDealerPick;
+  }
+
   function renderReminders() {
     if (!$("rm-list")) return;
     var due = rmDueCount();
@@ -9643,6 +9658,8 @@ body:has(#app-wrap:not([hidden])) {
     $("rm-note").textContent = "A delivered job becomes due " + payRemind.after + " day" + (payRemind.after === 1 ? "" : "s") + " after delivery while money is still pending (credit jobs with a due date become due on that date), and comes up again every " + payRemind.repeat + " day" + (payRemind.repeat === 1 ? "" : "s") + ". Press WhatsApp or SMS to send; the app cannot send messages by itself.";
 
     var all = rmGroups(rmKind);
+    fillRmDealerSelect(all);
+    if (rmKind === "dealers" && rmDealerPick !== "all") all = all.filter(function(g) { return g.key === rmDealerPick; });
     var groups = rmView === "due" ? all.filter(function(g) { return g.dueJobs.length; })
       : rmView === "credit" ? all.filter(function(g) { return g.credit.length; })
       : all;
@@ -9660,7 +9677,7 @@ body:has(#app-wrap:not([hidden])) {
     if (!groups.length) {
       list.appendChild(el("div", { class: "empty" }, [
         el("h3", { text: rmView === "due" ? "No reminders due" : "No pending payments" }),
-        el("p", { text: "Pending payments appear here once a job is delivered with an amount that is not fully received. Enter the amount received on the job card." })
+        el("p", { text: rmKind === "dealers" && rmDealerPick !== "all" && rmView !== "all" && all.length ? "This dealer has pending payments. Choose All pending payments to see them." : "Pending payments appear here once a job is delivered with an amount that is not fully received. Enter the amount received on the job card." })
       ]));
       return;
     }
@@ -10531,6 +10548,7 @@ body:has(#app-wrap:not([hidden])) {
     $("tab-btn-reminders").addEventListener("click", function() { showTab("reminders"); });
     $("rm-dealers").addEventListener("click", function() { rmKind = "dealers"; renderReminders(); });
     $("rm-customers").addEventListener("click", function() { rmKind = "customers"; renderReminders(); });
+    $("rm-dealer").addEventListener("change", function() { rmDealerPick = $("rm-dealer").value; renderReminders(); });
     $("rm-view").addEventListener("change", function() { rmView = $("rm-view").value; renderReminders(); });
     $("rm-ready").addEventListener("change", function() { payRemind.ready = $("rm-ready").checked; syncDesktopState({ payRemind: payRemind }); render(); });
     ["rm-after", "rm-repeat"].forEach(function(id) {
