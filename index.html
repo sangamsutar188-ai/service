@@ -4809,7 +4809,7 @@ body:has(#app-wrap:not([hidden])) {
     summary.push([d.statusMode === "all" ? "TOTAL AMOUNT" : "TOTAL RECEIVED", money(d.total)]);
 
     var items = d.rows.map(function(x) {
-      var devPart = (x.j.laptopNo ? "Laptop #" + x.j.laptopNo + " · " : "") + deviceText(x.j) + (x.j.serial ? " · S/N " + x.j.serial : "") + (x.j.dealerId ? " (" + dealerName(x.j.dealerId) + ")" : "") + " [" + statementDeliveryStatus(x.j) + " · " + statementPaymentStatus(x.j) + "]";
+      var devPart = (x.j.laptopNo ? "Laptop #" + x.j.laptopNo + " · " : "") + deviceText(x.j) + (x.j.serial ? " · S/N " + x.j.serial : "") + (x.j.dealerId ? " (" + dealerName(x.j.dealerId) + ")" : "") + " [" + statementDeliveryStatus(x.j) + " · " + statementWorkStatus(x.j) + " · " + statementPaymentStatus(x.j) + "]";
       return [
         fmtDate(x.date),
         x.j.jobNo,
@@ -4846,7 +4846,7 @@ body:has(#app-wrap:not([hidden])) {
         fmtDate(x.date),
         x.j.jobNo,
         dealerName(x.j.dealerId) + " / " + x.j.name,
-        (x.j.laptopNo ? "Laptop #" + x.j.laptopNo + " · " : "") + deviceText(x.j) + (x.j.serial ? " · S/N " + x.j.serial : "") + " [" + statementDeliveryStatus(x.j) + " · " + statementPaymentStatus(x.j) + "]",
+        (x.j.laptopNo ? "Laptop #" + x.j.laptopNo + " · " : "") + deviceText(x.j) + (x.j.serial ? " · S/N " + x.j.serial : "") + " [" + statementDeliveryStatus(x.j) + " · " + statementWorkStatus(x.j) + " · " + statementPaymentStatus(x.j) + "]",
         x.amt == null ? "—" : money(x.amt)
       ];
     });
@@ -8588,6 +8588,13 @@ body:has(#app-wrap:not([hidden])) {
     return statusLabel(j.status);
   }
 
+  function statementWorkStatus(j) {
+    if (!j) return "—";
+    if (j.workState === "unrepaired") return "Unrepaired";
+    if (j.workState === "repaired" || j.status === "ready" || j.status === "delivered") return "Repaired";
+    return "—";
+  }
+
   function statementPaymentStatus(j) {
     if (!j) return "—";
     if (j.workState === "unrepaired") return "Unrepaired (balance " + money(0) + ")";
@@ -8768,7 +8775,7 @@ body:has(#app-wrap:not([hidden])) {
         el("p", { text: isRdy ? "Jobs marked Ready for pickup appear here automatically." : "A job is counted on its delivery date once its status is Delivered." })
       ]));
     } else {
-      var head = el("tr", {}, ["Date", "Job no.", "Laptop no.", "Customer", "Device", "Serial no.", "Dealer", "Delivery status", "Payment status"].map(function(h) {
+      var head = el("tr", {}, ["Date", "Job no.", "Laptop no.", "Customer", "Device", "Serial no.", "Dealer", "Delivery status", "Work done", "Payment status"].map(function(h) {
         return el("th", { text: h });
       }).concat([el("th", { class: "num", text: "Amount" })]));
 
@@ -8782,13 +8789,14 @@ body:has(#app-wrap:not([hidden])) {
           el("td", { style: "font-family:var(--font-mono)", text: x.j.serial || "—" }),
           el("td", { text: x.j.dealerId ? dealerName(x.j.dealerId) : "Walk-in" }),
           el("td", { text: statementDeliveryStatus(x.j) }),
+          el("td", { text: statementWorkStatus(x.j) }),
           el("td", { text: statementPaymentStatus(x.j) }),
           el("td", { class: "num", text: x.amt == null ? "—" : money(x.amt) })
         ]);
       });
 
       var foot = el("tr", {}, [
-        el("td", { colspan: "9", text: "Total" }),
+        el("td", { colspan: "10", text: "Total" }),
         el("td", { class: "num", text: money(d.total) })
       ]);
 
@@ -8834,7 +8842,7 @@ body:has(#app-wrap:not([hidden])) {
     var periodTxt = (isRdy && !stCustom()) ? "All ready-for-pickup jobs" : esc(stLabel(d.range));
 
     var rows = d.rows.map(function(x) {
-      return '<tr><td>' + esc(fmtDate(x.date)) + '</td><td>' + esc(x.j.jobNo) + '</td><td style="font-family:monospace">' + esc(x.j.laptopNo || "—") + '</td><td>' + esc(x.j.name) + '</td><td>' + esc(deviceText(x.j)) + '</td><td style="font-family:monospace">' + esc(x.j.serial || "—") + '</td><td>' + esc(x.j.dealerId ? dealerName(x.j.dealerId) : "Walk-in") + '</td><td>' + esc(statementDeliveryStatus(x.j)) + '</td><td>' + esc(statementPaymentStatus(x.j)) + '</td><td class="num">' + (x.amt == null ? "&mdash;" : esc(money(x.amt))) + '</td></tr>';
+      return '<tr><td>' + esc(fmtDate(x.date)) + '</td><td>' + esc(x.j.jobNo) + '</td><td style="font-family:monospace">' + esc(x.j.laptopNo || "—") + '</td><td>' + esc(x.j.name) + '</td><td>' + esc(deviceText(x.j)) + '</td><td style="font-family:monospace">' + esc(x.j.serial || "—") + '</td><td>' + esc(x.j.dealerId ? dealerName(x.j.dealerId) : "Walk-in") + '</td><td>' + esc(statementDeliveryStatus(x.j)) + '</td><td>' + esc(statementWorkStatus(x.j)) + '</td><td>' + esc(statementPaymentStatus(x.j)) + '</td><td class="num">' + (x.amt == null ? "&mdash;" : esc(money(x.amt))) + '</td></tr>';
     }).join("");
 
     var sum = stDealerFilter === "all"
@@ -8851,7 +8859,7 @@ body:has(#app-wrap:not([hidden])) {
       '<h2 style="font-family:Arial,sans-serif;font-size:15px;margin:14px 0 2px">' + title + '</h2>' +
       '<div style="color:#333;margin-bottom:10px">' + periodTxt + ' &middot; ' + d.rows.length + ' job' + (d.rows.length === 1 ? "" : "s") + ' ' + countWord + '</div>' +
       '<table class="a4-stmt-tbl a4-sumtbl">' + sum + '</table>' +
-      '<table class="a4-stmt-tbl"><thead><tr><th>Date</th><th>Job no.</th><th>Laptop no.</th><th>Customer</th><th>Device</th><th>Serial no.</th><th>Dealer</th><th>Delivery status</th><th>Payment status</th><th class="num">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<table class="a4-stmt-tbl"><thead><tr><th>Date</th><th>Job no.</th><th>Laptop no.</th><th>Customer</th><th>Device</th><th>Serial no.</th><th>Dealer</th><th>Delivery status</th><th>Work done</th><th>Payment status</th><th class="num">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<div style="color:#444;margin-top:10px">Amount is the final amount, or the estimate if no final amount was entered.' + (d.missing ? ' ' + d.missing + ' job(s) with no amount are not included.' : '') + '</div>' +
       '</div>';
   }
@@ -8890,17 +8898,18 @@ body:has(#app-wrap:not([hidden])) {
     var isRdy = d.statusMode === "ready";
     var prefix = d.statusMode === "all" ? "all-statement-" : isRdy ? "ready-to-pickup-statement-" : (d.statusMode === "credit" ? "delivered-credit-statement-" : (d.statusMode === "unrepaired_delivered" ? "delivered-unrepaired-statement-" : "payment-statement-"));
     var tag = (isRdy && !stCustom() ? "all" : stTagWord()) + stSlug() + (isRdy && !stCustom() ? "" : "-" + rangeTag(d.range));
-    var head = ["Date", "Job no", "Laptop no", "Customer", "Mobile", "Device", "Serial no", "Dealer", "Delivery status", "Payment status", "Amount"];
+    var head = ["Date", "Job no", "Laptop no", "Customer", "Mobile", "Device", "Serial no", "Dealer", "Delivery status", "Work done", "Payment status", "Amount"];
     var lines = d.rows.map(function(x) {
       return [
         x.date, x.j.jobNo, x.j.laptopNo || "", x.j.name, x.j.mobile, deviceText(x.j), x.j.serial || "",
         x.j.dealerId ? dealerName(x.j.dealerId) : "Walk-in",
         statementDeliveryStatus(x.j),
+        statementWorkStatus(x.j),
         statementPaymentStatus(x.j),
         x.amt == null ? "" : x.amt
       ].map(csvCell).join(",");
     });
-    lines.push(["", "", "", "", "", "", "", "", "", "Total", d.total].map(csvCell).join(","));
+    lines.push(["", "", "", "", "", "", "", "", "", "", "Total", d.total].map(csvCell).join(","));
     var csv = "\uFEFF" + [head.join(",")].concat(lines).join("\n");
     if (downloadBlob(prefix + tag + ".csv", csv, "text/csv;charset=utf-8")) {
       toast("Statement CSV exported");
@@ -9087,7 +9096,7 @@ body:has(#app-wrap:not([hidden])) {
         el("p", { text: isRdy ? "Dealer jobs marked Ready for pickup appear here automatically." : "A dealer job is counted on its delivery date once its status is Delivered." })
       ]));
     } else {
-      var head = el("tr", {}, ["Date", "Job no.", "Laptop no.", "Dealer", "Customer", "Device", "Serial no.", "Delivery status", "Payment status"].map(function(h) {
+      var head = el("tr", {}, ["Date", "Job no.", "Laptop no.", "Dealer", "Customer", "Device", "Serial no.", "Delivery status", "Work done", "Payment status"].map(function(h) {
         return el("th", { text: h });
       }).concat([el("th", { class: "num", text: "Amount" })]));
 
@@ -9101,13 +9110,14 @@ body:has(#app-wrap:not([hidden])) {
           el("td", { text: deviceText(x.j) }),
           el("td", { style: "font-family:var(--font-mono)", text: x.j.serial || "—" }),
           el("td", { text: statementDeliveryStatus(x.j) }),
+          el("td", { text: statementWorkStatus(x.j) }),
           el("td", { text: statementPaymentStatus(x.j) }),
           el("td", { class: "num", text: x.amt == null ? "—" : money(x.amt) })
         ]);
       });
 
       var foot = el("tr", {}, [
-        el("td", { colspan: "9", text: "Total" }),
+        el("td", { colspan: "10", text: "Total" }),
         el("td", { class: "num", text: money(d.total) })
       ]);
 
@@ -9155,7 +9165,7 @@ body:has(#app-wrap:not([hidden])) {
     var periodTxt = (isRdy && !dstCustom()) ? "All ready-for-pickup dealer jobs" : esc(dstLabel(d.range));
 
     var rows = d.rows.map(function(x) {
-      return '<tr><td>' + esc(fmtDate(x.date)) + '</td><td>' + esc(x.j.jobNo) + '</td><td style="font-family:monospace">' + esc(x.j.laptopNo || "—") + '</td><td>' + esc(dealerName(x.j.dealerId)) + '</td><td>' + esc(x.j.name) + '</td><td>' + esc(deviceText(x.j)) + '</td><td style="font-family:monospace">' + esc(x.j.serial || "—") + '</td><td>' + esc(statementDeliveryStatus(x.j)) + '</td><td>' + esc(statementPaymentStatus(x.j)) + '</td><td class="num">' + (x.amt == null ? "&mdash;" : esc(money(x.amt))) + '</td></tr>';
+      return '<tr><td>' + esc(fmtDate(x.date)) + '</td><td>' + esc(x.j.jobNo) + '</td><td style="font-family:monospace">' + esc(x.j.laptopNo || "—") + '</td><td>' + esc(dealerName(x.j.dealerId)) + '</td><td>' + esc(x.j.name) + '</td><td>' + esc(deviceText(x.j)) + '</td><td style="font-family:monospace">' + esc(x.j.serial || "—") + '</td><td>' + esc(statementDeliveryStatus(x.j)) + '</td><td>' + esc(statementWorkStatus(x.j)) + '</td><td>' + esc(statementPaymentStatus(x.j)) + '</td><td class="num">' + (x.amt == null ? "&mdash;" : esc(money(x.amt))) + '</td></tr>';
     }).join("");
 
     var sum = dstDealerPick === "all"
@@ -9172,7 +9182,7 @@ body:has(#app-wrap:not([hidden])) {
       (dealerMeta ? '<div style="color:#333;font-size:12px;margin-bottom:2px">' + dealerMeta + '</div>' : '') +
       '<div style="color:#333;margin-bottom:10px">' + periodTxt + ' &middot; ' + d.rows.length + ' job' + (d.rows.length === 1 ? "" : "s") + ' ' + countWord + '</div>' +
       '<table class="a4-stmt-tbl a4-sumtbl">' + sum + '</table>' +
-      '<table class="a4-stmt-tbl"><thead><tr><th>Date</th><th>Job no.</th><th>Laptop no.</th><th>Dealer</th><th>Customer</th><th>Device</th><th>Serial no.</th><th>Delivery status</th><th>Payment status</th><th class="num">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<table class="a4-stmt-tbl"><thead><tr><th>Date</th><th>Job no.</th><th>Laptop no.</th><th>Dealer</th><th>Customer</th><th>Device</th><th>Serial no.</th><th>Delivery status</th><th>Work done</th><th>Payment status</th><th class="num">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<div style="color:#444;margin-top:10px">Amount is the final amount, or the estimate if no final amount was entered.' + (d.missing ? ' ' + d.missing + ' job(s) with no amount are not included.' : '') + '</div>' +
       '</div>';
   }
@@ -9210,16 +9220,17 @@ body:has(#app-wrap:not([hidden])) {
     var isRdy = d.statusMode === "ready";
     var prefix = d.statusMode === "all" ? "dealer-all-statement-" : isRdy ? "dealer-ready-to-pickup-statement-" : (d.statusMode === "credit" ? "dealer-delivered-credit-statement-" : (d.statusMode === "unrepaired_delivered" ? "dealer-delivered-unrepaired-statement-" : "dealer-statement-"));
     var tag = (isRdy && !dstCustom() ? "all" : dstTagWord()) + dstSlug() + (isRdy && !dstCustom() ? "" : "-" + rangeTag(d.range));
-    var head = ["Date", "Job no", "Laptop no", "Dealer", "Customer", "Mobile", "Device", "Serial no", "Delivery status", "Payment status", "Amount"];
+    var head = ["Date", "Job no", "Laptop no", "Dealer", "Customer", "Mobile", "Device", "Serial no", "Delivery status", "Work done", "Payment status", "Amount"];
     var lines = d.rows.map(function(x) {
       return [
         x.date, x.j.jobNo, x.j.laptopNo || "", dealerName(x.j.dealerId), x.j.name, x.j.mobile, deviceText(x.j), x.j.serial || "",
         statementDeliveryStatus(x.j),
+        statementWorkStatus(x.j),
         statementPaymentStatus(x.j),
         x.amt == null ? "" : x.amt
       ].map(csvCell).join(",");
     });
-    lines.push(["", "", "", "", "", "", "", "", "", "Total", d.total].map(csvCell).join(","));
+    lines.push(["", "", "", "", "", "", "", "", "", "", "Total", d.total].map(csvCell).join(","));
     var csv = "\uFEFF" + [head.join(",")].concat(lines).join("\n");
     if (downloadBlob(prefix + tag + ".csv", csv, "text/csv;charset=utf-8")) {
       toast("Dealer statement CSV exported");
